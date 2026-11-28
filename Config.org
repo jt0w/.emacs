@@ -46,13 +46,14 @@
   - [[#direnv][Direnv]]
   - [[#emms][emms]]
   - [[#mail][Mail]]
+    - [[#org-msg][org-msg]]
   - [[#ui][Ui]]
     - [[#theme][Theme]]
     - [[#transparency][Transparency]]
     - [[#nerd-icons][nerd-icons]]
-    - [[#ansi-sequences-in-comp-mode][Ansi sequences in comp-mode]]
+    - [[#ansi-sequences-in-comp-mode][ANSI sequences in comp-mode]]
   - [[#misc][Misc]]
-    - [[#pdf-tools][pdf-tools]]
+    - [[#pdf-tools][PDF-tools]]
     - [[#erc][erc]]
     - [[#newsticker][newsticker]]
 
@@ -85,6 +86,7 @@
     :custom
     (calendar-date-style 'european)
     (system-time-locale "de_DE.UTF-8")
+    (text-mode-ispell-word-completion nil)
     :config
     (setq-default
      indents-tab-mode nil
@@ -276,7 +278,7 @@
            ("M-'" . consult-register-store)          ;; orig. abbrev-prefix-mark (unrelated)
            ("C-M-#" . consult-register)
            ;; Other custom bindings
-           ("M-y" . consult-yank-pop)                ;; orig. yank-pop
+           ("M-y" . consult-yank-pop)                ;; orig. yank-pop 
            ;; M-g bindings in `goto-map'
            ("M-g e" . consult-compile-error)
            ("M-g r" . consult-grep-match)
@@ -532,16 +534,27 @@
     							 "%[~/org/roam/templates/Daily.org]"
     							 ("Geschehen"))))
      )
-
-    ;;    (org-roam-completion-everywhere t)
+    (org-roam-capture-templates
+     '(("d" "default" plain "%?" :target (file+head
+  										"%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}")
+  	  :unnarrowed t)
+  	 ("b" "Books")
+  	 ("bb" "Book" entry (file "~/org/roam/templates/Book.org")
+  	  :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}\n")
+  	  :empty-lines 1)
+  	 ("bn" "Book Note" entry "** %?"
+  	  :target (file+olp "${slug}" ("Notizen"))
+  	  :empty-lines 0)
+  	 ))
     :bind (("C-c n f" . org-roam-node-find)
-    		 :map org-mode-map
-    		 ("C-c n l" . org-roam-buffer-toggle)
-    		 ("C-c n i" . org-roam-node-insert)
-    		 ("C-c n a" . org-roam-alias-add))
+  		 ("C-c n c" . org-roam-capture)
+  		 :map org-mode-map
+  		 ("C-c n l" . org-roam-buffer-toggle)
+  		 ("C-c n i" . org-roam-node-insert)
+  		 ("C-c n a" . org-roam-alias-add))
     :config
     (require 'org-roam-dailies)
-    (keymap-global-set "C-c n d" org-roam-dailies-map)  ; Emacs 29+
+    (keymap-global-set "C-c n d" org-roam-dailies-map)
     (org-roam-db-autosync-mode)
     (org-roam-setup))
 #+end_src
@@ -629,7 +642,12 @@
 ** Languages
 *** Spelling
 #+begin_src elisp
-  (setq ispell-program-name "aspell")
+  (use-package jinx
+    :hook (emacs-startup . global-jinx-mode)
+    :bind (("C-$" . jinx-correct)
+           ("C-M-$" . jinx-languages))
+    :config
+    (setq jinx-languages "de_DE en_GB"))
 #+end_src
 *** Nix
 Idk why nix does not have a treesitter parser yet.
@@ -713,8 +731,10 @@ Temporarily disabled because nix cannot reach the git repo for some reason
     ("C-x m" . mu4e)
     :config
     (setq mu4e-change-filenames-when-moving t)
+    (setq mu4e-get-mail-command "mbsync -a")
     (setq mu4e-maildir "~/Mail/")
     (setq user-full-name (getenv "USER_FULL_NAME"))
+    (setq mail-user-agent 'mu4e-user-agent)
 
     (setq mu4e-drafts-folder "/private/Drafts")
     (setq mu4e-sent-folder   "/private/Sent Messages")
@@ -724,6 +744,9 @@ Temporarily disabled because nix cannot reach the git repo for some reason
     (setq mu4e-completing-read-function 'completing-read
   		mu4e-confirm-quit nil)
 
+    (setq message-send-mail-function 'message-send-mail-with-sendmail)
+    (setq sendmail-program "msmtp")
+
     (setq mu4e-contexts
      (list
   	(make-mu4e-context
@@ -732,7 +755,7 @@ Temporarily disabled because nix cannot reach the git repo for some reason
   	 (lambda (msg)
   	   (when msg
   		 (string-prefix-p "/private" (mu4e-message-field msg :maildir))))
-  	 :vars `((user-mail-address  . ,(getenv "PRIVATE_MAIL_ADDRESS"))
+  	 :vars `((user-mail-address  . ,(getenv "PRIVATE_EMAIL_ADDRESS"))
   			 (mu4e-drafts-folder . "/private/Drafts")
   			 (mu4e-sent-folder   . "/private/Sent Messages")
   			 (mu4e-refile-folder . "/private/Archive")
@@ -760,6 +783,21 @@ Temporarily disabled because nix cannot reach the git repo for some reason
   										 (:maildir "/iserv/Junk"	              :key ?t)
   										 (:maildir "/iserv/Drafts"	      :key ?d)
   										 (:maildir "/iserv/Archive"	      :key ?a))))))))
+#+end_src
+*** org-msg
+Don't know how I feel about this ...
+#+begin_src elisp
+  (use-package org-msg
+    :config
+    (setq org-msg-options "html-postamble:nil H:5 num:nil ^:{} toc:nil author:nil email:nil \\n:t"
+  		org-msg-startup "hidestars indent inlineimages"
+  		org-msg-greeting-fmt "\n%s,\n\n"
+  		org-msg-greeting-name-limit 3
+  		org-msg-default-alternatives '((new		. (text html))
+  									   (reply-to-html	. (text html))
+  									   (reply-to-text	. (text)))
+  		org-msg-convert-citation t)
+    (org-msg-mode))
 #+end_src
 ** Ui
 *** Theme
@@ -792,13 +830,13 @@ Temporarily disabled because nix cannot reach the git repo for some reason
     :ensure t
     :hook (ibuffer-mode . nerd-icons-ibuffer-mode))
 #+end_src
-*** Ansi sequences in comp-mode
+*** ANSI sequences in comp-mode
 #+begin_src elisp
   (use-package ansi-color
     :hook (compilation-filter . ansi-color-compilation-filter))
 #+end_src
 ** Misc
-*** pdf-tools
+*** PDF-tools
 #+begin_src elisp
   (use-package pdf-tools
     :hook (pdf-view-mode .  (lambda ()
@@ -828,3 +866,7 @@ Temporarily disabled because nix cannot reach the git repo for some reason
     (newsticker-url-list
      '(("Sacha Chua" "https://sachachua.com/blog/feed/index.xml"))))
 #+end_src
+
+# Local Variables:
+# jinx-local-words: "Magit erc newsticker"
+# End:

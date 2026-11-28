@@ -27,11 +27,13 @@
       override = epkgs: {
         org = epkgs.elpaDevelPackages.org;
         org-noter = epkgs.org-noter.overrideAttrs (old: {
-          postPatch = (old.postPatch or "") + ''
-            for f in $(find . -name org-noter-org-roam.el); do
-              sed -i "0,/^(require/s//(require 'org-macs)\n(require/" "$f"
-            done
-          '';
+          postPatch =
+            (old.postPatch or "")
+            + ''
+              for f in $(find . -name org-noter-org-roam.el); do
+                sed -i "0,/^(require/s//(require 'org-macs)\n(require/" "$f"
+              done
+            '';
         });
       };
 
@@ -43,19 +45,24 @@
 
         pkgs.graphviz
         pkgs.tinymist
-      ];
+        # pkgs.hunspellDicts.de_DE
+        # pkgs.hunspellDicts.en_GB-ise
+		];
     };
   in {
     packages.${system}.default = pkgs.symlinkJoin {
       name = "emacs";
       paths = [myEmacs];
       nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''
-        wrapProgram $out/bin/emacs \
-        --prefix PATH : ${pkgs.lib.makeBinPath [
-          (pkgs.aspellWithDicts (d: [d.en d.de]))
+      postBuild = let
+        hunspell = pkgs.hunspellWithDicts (with pkgs.hunspellDicts; [de_DE en_GB-ise]);
+      in ''
+            wrapProgram $out/bin/emacs \
+            --prefix XDG_DATA_DIRS : ${hunspell}/share \
+            --prefix DICPATH : ${hunspell}/share/hunspell \
+            --prefix PATH : ${pkgs.lib.makeBinPath [
           pkgs.jdt-language-server
-		  pkgs.d2
+          pkgs.d2
           (pkgs.texliveBasic.withPackages (
             ps:
               with ps; [
