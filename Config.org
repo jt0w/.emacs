@@ -73,11 +73,13 @@
     (calendar-date-style 'european)
     (system-time-locale "de_DE.UTF-8")
     (text-mode-ispell-word-completion nil)
+    (highlight-nonselected-windows nil)
     :config
     (setq-default
      indents-tab-mode nil
      tab-width 4
      cursor-type 'bar
+     cursor-in-non-selected-windows nil
      )
     (tool-bar-mode 0)
     (menu-bar-mode 0)
@@ -94,7 +96,7 @@
     (add-to-list 'default-frame-alist '(font . "Iosevka Jt0w 14"))
 
     (defun my/setup-nerd-fonts (&optional frame)
-  	(when (display-graphic-p frame)
+    	(when (display-graphic-p frame)
         (set-fontset-font t '(#xe000 . #xf8ff) "Symbols Nerd Font Mono" frame 'prepend)
         (set-fontset-font t '(#xf0000 . #xfffff) "Symbols Nerd Font Mono" frame 'prepend)))
 
@@ -102,25 +104,25 @@
     (add-hook 'after-make-frame-functions #'my/setup-nerd-fonts)
 
     (setq-default mode-line-format '(" "
-      							   (:eval mode-line-modified)
-      							   " "
-      							   (:eval (propertize (buffer-name) 'face 'font-lock-constant-face))
-      							   (:eval (when-let ((proc mode-line-process)) (list  " " proc " ")))
-      							   " %l:%c (%p)"
+        							   (:eval mode-line-modified)
+        							   " "
+        							   (:eval (propertize (buffer-name) 'face 'font-lock-constant-face))
+        							   (:eval (when-let ((proc mode-line-process)) (list  " " proc " ")))
+        							   " %l:%c (%p)"
 
-      							   (:eval (when-let ((vc vc-mode))
-      										(list " "
-      										      (propertize (substring vc 5)
-      										                  'face 'font-lock-comment-face)
-      										      " ")))
+        							   (:eval (when-let ((vc vc-mode))
+        										(list " "
+        										      (propertize (substring vc 5)
+        										                  'face 'font-lock-comment-face)
+        										      " ")))
 
-      							   mode-line-format-right-align
-      							   "  "
-      							   (:eval (propertize mode-name 'face 'font-lock-constant-face))
-      							   "  "
-      							   mode-line-misc-info
-      							   mode-line-end-spaces
-      							   ))
+        							   mode-line-format-right-align
+        							   "  "
+        							   (:eval (propertize mode-name 'face 'font-lock-constant-face))
+        							   "  "
+        							   mode-line-misc-info
+        							   mode-line-end-spaces
+        							   ))
     :bind
     ("<escape>" . keyboard-escape-quit)
     ("C-x C" . compile)
