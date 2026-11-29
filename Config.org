@@ -3,8 +3,6 @@
 
 * Table of Contents                                                 :TOC_3:
 - [[#emacs-config][Emacs Config]]
-  - [[#nix-shenanigans][Nix shenanigans]]
-  - [[#general-keybindings][General (Keybindings)]]
   - [[#options][Options]]
   - [[#undo][Undo]]
   - [[#lsp][LSP]]
@@ -20,6 +18,7 @@
     - [[#swiper][Swiper]]
     - [[#avy][Avy]]
     - [[#consult][Consult]]
+    - [[#embark][Embark]]
     - [[#completion-1][Completion]]
     - [[#minibuffer][Minibuffer]]
     - [[#cape][Cape]]
@@ -58,31 +57,18 @@
     - [[#newsticker][newsticker]]
 
 * Emacs Config
-** Nix shenanigans
-#+begin_src elisp
-  (require 'use-package)
-  (require 'bind-key)
-  (require 'general)
-#+end_src
-
-** General (Keybindings)
-#+begin_src elisp
-  (use-package general
-    :demand t)
-#+end_src
-
 ** Options
 #+begin_src elisp
   (use-package emacs
     :init
     (setq use-package-always-ensure t
-      	initial-buffer-choice t
-      	make-backup-files nil
-      	scroll-margin 15
-      	show-trailing-whitespace t
-      	custom-safe-themes t
-      	use-short-answers t
-      	)
+  		initial-buffer-choice t
+  		make-backup-files nil
+  		scroll-margin 15
+  		show-trailing-whitespace t
+  		custom-safe-themes t
+  		use-short-answers t
+  		)
     :custom
     (calendar-date-style 'european)
     (system-time-locale "de_DE.UTF-8")
@@ -100,7 +86,6 @@
     (show-paren-mode 1)
     (global-visual-line-mode)
     (global-hl-line-mode)
-    (which-key-mode 1)
     (global-auto-revert-mode)
     (savehist-mode 1)
     (recentf-mode 1)
@@ -136,10 +121,10 @@
       							   mode-line-misc-info
       							   mode-line-end-spaces
       							   ))
-    :general-config
-    ("<escape>" 'keyboard-escape-quit)
-    ("C-x C" 'compile)
-    ("C-x c" 'recompile))
+    :bind
+    ("<escape>" . keyboard-escape-quit)
+    ("C-x C" . compile)
+    ("C-x c" . recompile))
 #+end_src
 
 ** Undo
@@ -174,10 +159,14 @@
     (which-key-mode)
     (which-key-setup-minibuffer))
 
-  (use-package move-text
+  (use-package which-key-posframe
     :config
-    (global-set-key (kbd "M-K") 'move-text-up)
-    (global-set-key (kbd "M-J") 'move-text-down))
+    (which-key-posframe-mode))
+
+  (use-package move-text
+    :bind
+    ("M-p" . move-text-up)
+    ("M-n" . move-text-down))
 
   (use-package beacon
     :config
@@ -246,8 +235,8 @@
 *** Swiper
 #+begin_src elisp
   (use-package swiper
-    :bind (
-  		 ("C-s" . swiper-isearch)))
+    :bind
+    ("C-s" . swiper-isearch))
 #+end_src
 *** Avy
 #+begin_src elisp
@@ -355,6 +344,41 @@
     ;; You may want to use `embark-prefix-help-command' or which-key instead.
     ;; (keymap-set consult-narrow-map (concat consult-narrow-key " ?") #'consult-narrow-help)
     )
+#+end_src
+*** Embark
+#+begin_src elisp
+  (use-package embark
+    :bind
+    ("C-." . embark-act)
+    :config
+    ; got this from from https://github.com/oantolin/embark/wiki/Additional-Configuration#use-which-key-like-a-key-menu-prompt
+    (defun embark-which-key-indicator ()
+  	"An embark indicator that displays keymaps using which-key.
+  The which-key help message will show the type and value of the
+  current target followed by an ellipsis if there are further
+  targets."
+  	(lambda (&optional keymap targets prefix)
+        (if (null keymap)
+            (which-key--hide-popup-ignore-command)
+  		(which-key--show-keymap
+  		 (if (eq (plist-get (car targets) :type) 'embark-become)
+  			 "Become"
+             (format "Act on %s '%s'%s"
+                     (plist-get (car targets) :type)
+                     (embark--truncate-target (plist-get (car targets) :target))
+                     (if (cdr targets) "…" "")))
+  		 (if prefix
+  			 (pcase (lookup-key keymap prefix 'accept-default)
+                 ((and (pred keymapp) km) km)
+                 (_ (key-binding prefix 'accept-default)))
+             keymap)
+  		 nil nil t (lambda (binding)
+  					 (not (string-suffix-p "-argument" (cdr binding))))))))
+
+    (setq embark-indicators
+  		'(embark-which-key-indicator
+  		  embark-highlight-indicator
+  		  embark-isearch-highlight-indicator)))
 #+end_src
 *** Completion
 #+begin_src elisp
@@ -511,6 +535,7 @@
         (file "~/org/templates/Event.org"))
        )))
 #+end_src
+
 *** Org-Roam
 #+begin_src elisp
   (use-package org-roam
@@ -686,44 +711,43 @@ Idk why nix does not have a treesitter parser yet.
     (direnv-mode))
 #+end_src
 ** emms
-Temporarily disabled because nix cannot reach the git repo for some reason
 #+begin_src elisp
-  ;; (use-package emms
-  ;;   :ensure t
-  ;;   :config
-  ;;   (require 'emms-setup)
-  ;;   (require 'emms-player-mpd)
-  ;;   (emms-all)
-  ;;   (setq emms-player-mpd-music-directory "/home/lukas/HDD/music")
-  ;;   (add-to-list 'emms-player-list 'emms-player-mpd)
-  ;;   (setq emms-seek-seconds 5)
-  ;;   (setq emms-player-list '(emms-player-mpd))
-  ;;   (setq emms-info-functions '(emms-info-mpd))
-  ;;   (setq emms-player-mpd-server-name "localhost")
-  ;;   (setq emms-player-mpd-server-port "6600") ; one six away from the devil
-  ;;   (setq emms-source-file-default-directory "~/HDD/music/")
-  ;;   (require 'emms-info-mpd)
-  ;;   (add-to-list 'emms-info-functions 'emms-info-mpd)
-  ;;   (defun my-emms-track-description (track)
-  ;;   	"Short description: Artist - Title, or file name without directory."
-  ;;   	(let ((artist (emms-track-get track 'info-artist))
-  ;;           (title  (emms-track-get track 'info-title)))
-  ;;       (cond ((and artist title) (format "%s - %s" artist title))
-  ;;   			(title title)
-  ;;   			(t (file-name-sans-extension (file-name-nondirectory (emms-track-name track)))))))
+  (use-package emms
+    :ensure t
+    :config
+    (require 'emms-setup)
+    (require 'emms-player-mpd)
+    (emms-all)
+    (setq emms-player-mpd-music-directory "/home/lukas/HDD/music")
+    (add-to-list 'emms-player-list 'emms-player-mpd)
+    (setq emms-seek-seconds 5)
+    (setq emms-player-list '(emms-player-mpd))
+    (setq emms-info-functions '(emms-info-mpd))
+    (setq emms-player-mpd-server-name "localhost")
+    (setq emms-player-mpd-server-port "6600") ; one six away from the devil
+    (setq emms-source-file-default-directory "~/HDD/music/")
+    (require 'emms-info-mpd)
+    (add-to-list 'emms-info-functions 'emms-info-mpd)
+    (defun my-emms-track-description (track)
+    	"Short description: Artist - Title, or file name without directory."
+    	(let ((artist (emms-track-get track 'info-artist))
+            (title  (emms-track-get track 'info-title)))
+        (cond ((and artist title) (format "%s - %s" artist title))
+    			(title title)
+    			(t (file-name-sans-extension (file-name-nondirectory (emms-track-name track)))))))
 
-  ;;   (setq emms-track-description-function #'my-emms-track-description)
-  ;;   (emms-player-mpd-connect)
+    (setq emms-track-description-function #'my-emms-track-description)
+    (emms-player-mpd-connect)
 
-  ;;   :bind
-  ;;   ("s-m p" . emms)
-  ;;   ("s-m b" . emms-smart-browse)
-  ;;   ("s-m r" . emms-player-mpd-update-all-reset-cache)
-  ;;   ("<XF86AudioPrev>" . emms-previous)
-  ;;   ("<XF86AudioNext>" . emms-next)
-  ;;   ("<XF86AudioPlay>" . emms-pause)
-  ;;   ("<XF86AudioStop>" . emms-stop)
-  ;;   )
+    :bind
+    ("s-m p" . emms)
+    ("s-m b" . emms-smart-browse)
+    ("s-m r" . emms-player-mpd-update-all-reset-cache)
+    ("<XF86AudioPrev>" . emms-previous)
+    ("<XF86AudioNext>" . emms-next)
+    ("<XF86AudioPlay>" . emms-pause)
+    ("<XF86AudioStop>" . emms-stop)
+    )
 #+end_src
 ** Mail
 #+begin_src elisp
