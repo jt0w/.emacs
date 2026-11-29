@@ -49,7 +49,7 @@
     - [[#org-msg][org-msg]]
   - [[#ui][Ui]]
     - [[#theme][Theme]]
-    - [[#transparency][Transparency]]
+    - [[#transparency-disabled][Transparency (disabled)]]
     - [[#nerd-icons][nerd-icons]]
     - [[#ansi-sequences-in-comp-mode][ANSI sequences in comp-mode]]
   - [[#misc][Misc]]
@@ -814,10 +814,10 @@ Don't know how I feel about this ...
   ;;   (doom-themes-org-config))
   (load-theme 'modus-operandi-tinted)
 #+end_src
-*** Transparency
+*** Transparency (disabled)
 #+begin_src elisp
-  (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
-  (set-frame-parameter nil 'alpha-background 95) ; For current frame
+  ;; (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
+  ;; (set-frame-parameter nil 'alpha-background 95) ; For current frame
 #+end_src
 *** nerd-icons
 #+begin_src elisp
