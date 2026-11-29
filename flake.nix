@@ -55,7 +55,7 @@
       paths = [myEmacs];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = let
-        hunspell = pkgs.hunspellWithDicts (with pkgs.hunspellDicts; [de_DE en_GB-ise]);
+        hunspell = pkgs.hunspell.withDicts (with pkgs.hunspellDicts; [de_DE en_GB-ise]);
       in ''
             wrapProgram $out/bin/emacs \
             --prefix XDG_DATA_DIRS : ${hunspell}/share \
