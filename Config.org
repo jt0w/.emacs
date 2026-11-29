@@ -232,6 +232,12 @@
     :config
     (vertico-mode))
 #+end_src
+**** Vertico posframe
+#+begin_src elisp
+  (use-package vertico-posframe
+    :config
+    (vertico-posframe-mode 1))
+#+end_src
 *** Swiper
 #+begin_src elisp
   (use-package swiper
