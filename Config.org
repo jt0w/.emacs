@@ -4,6 +4,7 @@
 * Table of Contents                                                 :TOC_3:
 - [[#emacs-config][Emacs Config]]
   - [[#options][Options]]
+  - [[#reversible-c-x-1][Reversible ~C-x 1~]]
   - [[#undo][Undo]]
   - [[#lsp][LSP]]
   - [[#sitting-the-tree][Sitting the tree]]
@@ -55,6 +56,7 @@
     - [[#pdf-tools][PDF-tools]]
     - [[#erc][erc]]
     - [[#newsticker][newsticker]]
+  - [[#honorable-mentions][Honorable Mentions]]
 
 * Emacs Config
 ** Options
@@ -74,6 +76,10 @@
     (system-time-locale "de_DE.UTF-8")
     (text-mode-ispell-word-completion nil)
     (highlight-nonselected-windows nil)
+    (save-interprogram-paste-before-kill t)
+    (kill-do-not-save-duplicates t)
+    (window-combination-resize t)
+    (help-window-select t)
     :config
     (setq-default
      indents-tab-mode nil
@@ -96,7 +102,7 @@
     (add-to-list 'default-frame-alist '(font . "Iosevka Jt0w 14"))
 
     (defun my/setup-nerd-fonts (&optional frame)
-    	(when (display-graphic-p frame)
+  	(when (display-graphic-p frame)
         (set-fontset-font t '(#xe000 . #xf8ff) "Symbols Nerd Font Mono" frame 'prepend)
         (set-fontset-font t '(#xf0000 . #xfffff) "Symbols Nerd Font Mono" frame 'prepend)))
 
@@ -128,7 +134,23 @@
     ("C-x C" . compile)
     ("C-x c" . recompile))
 #+end_src
+** Reversible ~C-x 1~
+This is a really handy rebind. Whenn now pressing ~C-x 1~ once, it does the normal behaviour but if I do
+it a second time it actually reverts to the frame configuration I had before. 
+https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
+#+begin_src elisp
+  (winner-mode +1)
 
+  (defun toggle-delete-other-windows ()
+    "Delete other windows in frame if any, or restore previous window config."
+    (interactive)
+    (if (and winner-mode
+             (equal (selected-window) (next-window)))
+        (winner-undo)
+      (delete-other-windows)))
+
+  (global-set-key (kbd "C-x 1") #'toggle-delete-other-windows)
+#+end_src
 ** Undo
 #+begin_src elisp
   (use-package undo-fu
@@ -900,6 +922,11 @@ Don't know how I feel about this ...
     (newsticker-url-list
      '(("Sacha Chua" "https://sachachua.com/blog/feed/index.xml"))))
 #+end_src
+** Honorable Mentions
+Some config stolen from here: https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
+Of cource we can also not forget the goat Sacha Chua: https://sachachua.com/dotemacs/index.html
+She is really inspiring to me, just because she is such a joyful person. And of course is in love with emacs.
+Just like all of us, right? 😉
 
 # Local Variables:
 # jinx-local-words: "Magit erc newsticker"
