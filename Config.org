@@ -48,7 +48,7 @@
     - [[#org-msg][org-msg]]
   - [[#ui][Ui]]
     - [[#theme][Theme]]
-    - [[#transparency-disabled][Transparency (disabled)]]
+    - [[#transparency][Transparency]]
     - [[#nerd-icons][nerd-icons]]
     - [[#ansi-sequences-in-comp-mode][ANSI sequences in comp-mode]]
   - [[#misc][Misc]]
@@ -840,7 +840,7 @@ Don't know how I feel about this ...
     :config
     (load-theme 'ef-dream))
 #+end_src
-*** Transparency (disabled)
+*** Transparency
 #+begin_src elisp
   (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
   (set-frame-parameter nil 'alpha-background 95) ; For current frame;
