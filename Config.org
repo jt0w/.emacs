@@ -32,6 +32,7 @@
     - [[#forge][Forge]]
   - [[#project][Project]]
   - [[#org][Org]]
+    - [[#custom-links][Custom Links]]
     - [[#org-roam][Org-Roam]]
     - [[#org-roam-ui][Org-Roam-Ui]]
     - [[#org-roam-bibtex][Org-Roam-Bibtex]]
@@ -49,6 +50,7 @@
   - [[#direnv][Direnv]]
   - [[#emms][emms]]
   - [[#speech-recognition][Speech Recognition]]
+    - [[#voice-commands][Voice Commands]]
   - [[#mail][Mail]]
     - [[#org-msg][org-msg]]
   - [[#ui][Ui]]
@@ -588,6 +590,14 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
         (file "~/org/templates/Event.org"))
        )))
 #+end_src
+*** Custom Links
+#+begin_src elisp
+  (defun my/org-video-follow (link)
+    (start-process "mpv" nil "mpv" (expand-file-name link)))
+
+  (with-eval-after-load 'org
+    (org-link-set-parameters "video" :follow #'my/org-video-follow))
+#+end_src
 
 *** Org-Roam
 #+begin_src elisp
@@ -815,16 +825,24 @@ Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[h
     ("C-ö" . whisper-run)
     :custom
     (whisper-language "auto")
-    ; Use custom orukeet model.
-    (whisper-server-mode 'openai
-  					   whisper-openai-api-baseurl "http://127.0.0.1:8000/"
-  					   whisper-openai-api-key "local"
-  					   whisper-openai-model "orukeet"
-  					   whisper-language "auto"
-  					   whisper-translate nil))
+    (whisper-server-mode 'openai)
+    (whisper-openai-api-baseurl "http://127.0.0.1:8000/")
+    (whisper-openai-api-key "not needed")
+    (whisper-openai-model "orukeet")
+    (whisper-language "auto")
+    (whisper-translate nil))   
 #+end_src
 
+
 I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
+
+*** TODO Voice Commands
+Here I want to use also whisper.el to transcribe it instead of talon, which is proprietary.
+The challenges here is that whisper also transcribes punctuation, which is not needed. See Sasha Chua's version,  where she filters out.
+#+begin_src elisp
+
+  (use-package phony)
+#+end_src
 
 ** Mail
 #+begin_src elisp
