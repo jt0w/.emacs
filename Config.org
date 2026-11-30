@@ -4,6 +4,8 @@
 * Table of Contents                                                 :TOC_3:
 - [[#emacs-config][Emacs Config]]
   - [[#options][Options]]
+  - [[#fonts][Fonts]]
+  - [[#mode-line][Mode line]]
   - [[#reversible-c-x-1][Reversible ~C-x 1~]]
   - [[#undo][Undo]]
   - [[#lsp][LSP]]
@@ -20,7 +22,7 @@
     - [[#avy][Avy]]
     - [[#consult][Consult]]
     - [[#embark][Embark]]
-    - [[#completion-1][Completion]]
+    - [[#completion-preview][Completion Preview]]
     - [[#minibuffer][Minibuffer]]
     - [[#cape][Cape]]
     - [[#orderless][Orderless]]
@@ -42,9 +44,11 @@
     - [[#nix][Nix]]
     - [[#typst][Typst]]
     - [[#d2][D2]]
-  - [[#olivetti][olivetti]]
+  - [[#writing][Writing]]
+    - [[#olivetti][olivetti]]
   - [[#direnv][Direnv]]
   - [[#emms][emms]]
+  - [[#speech-recognition][Speech Recognition]]
   - [[#mail][Mail]]
     - [[#org-msg][org-msg]]
   - [[#ui][Ui]]
@@ -59,7 +63,9 @@
   - [[#honorable-mentions][Honorable Mentions]]
 
 * Emacs Config
+This is my very chaotic Emacs configuration. There is no guarantee this will work for anybody but myself. And even that isn't guaranteed all the time. Feel free to copy or steal some of  stuff. I myself have done so many times from other people, so I don't see a problem with that.
 ** Options
+I want to factor out all of these options into their own source blocks at some time because this is just a mess and nobody knows what does what.
 #+begin_src elisp
   (use-package emacs
     :init
@@ -80,6 +86,8 @@
     (kill-do-not-save-duplicates t)
     (window-combination-resize t)
     (help-window-select t)
+    (read-extended-command-predicate
+     #'command-completion-default-include-p)
     :config
     (setq-default
      indents-tab-mode nil
@@ -98,44 +106,51 @@
     (savehist-mode 1)
     (recentf-mode 1)
     (global-eldoc-mode 1)
-    (set-frame-font "Iosevka Jt0w 14")
-    (add-to-list 'default-frame-alist '(font . "Iosevka Jt0w 14"))
 
-    (defun my/setup-nerd-fonts (&optional frame)
-  	(when (display-graphic-p frame)
-        (set-fontset-font t '(#xe000 . #xf8ff) "Symbols Nerd Font Mono" frame 'prepend)
-        (set-fontset-font t '(#xf0000 . #xfffff) "Symbols Nerd Font Mono" frame 'prepend)))
-
-    (my/setup-nerd-fonts)
-    (add-hook 'after-make-frame-functions #'my/setup-nerd-fonts)
-
-    (setq-default mode-line-format '(" "
-        							   (:eval mode-line-modified)
-        							   " "
-        							   (:eval (propertize (buffer-name) 'face 'font-lock-constant-face))
-        							   (:eval (when-let ((proc mode-line-process)) (list  " " proc " ")))
-        							   " %l:%c (%p)"
-
-        							   (:eval (when-let ((vc vc-mode))
-        										(list " "
-        										      (propertize (substring vc 5)
-        										                  'face 'font-lock-comment-face)
-        										      " ")))
-
-        							   mode-line-format-right-align
-        							   "  "
-        							   (:eval (propertize mode-name 'face 'font-lock-constant-face))
-        							   "  "
-        							   mode-line-misc-info
-        							   mode-line-end-spaces
-        							   ))
     :bind
     ("<escape>" . keyboard-escape-quit)
     ("C-x C" . compile)
     ("C-x c" . recompile))
 #+end_src
+** Fonts
+#+begin_src elisp
+  (set-frame-font "Iosevka Jt0w 14")
+  (add-to-list 'default-frame-alist '(font . "Iosevka Jt0w 14"))
+
+  (defun my/setup-nerd-fonts (&optional frame)
+    (when (display-graphic-p frame)
+      (set-fontset-font t '(#xe000 . #xf8ff) "Symbols Nerd Font Mono" frame 'prepend)
+      (set-fontset-font t '(#xf0000 . #xfffff) "Symbols Nerd Font Mono" frame 'prepend)))
+
+  (my/setup-nerd-fonts)
+  (add-hook 'after-make-frame-functions #'my/setup-nerd-fonts)
+#+end_src
+** Mode line
+#+begin_src elisp
+  (setq-default mode-line-format '(" "
+  								 (:eval mode-line-modified)
+  								 " "
+  								 (:eval (propertize (buffer-name) 'face 'font-lock-constant-face))
+  								 (:eval (when-let ((proc mode-line-process)) (list  " " proc " ")))
+  								 " %l:%c (%p)"
+  								 
+  								 (:eval (when-let ((vc vc-mode))
+  										  (list " "
+  												(propertize (substring vc 5)
+  															'face 'font-lock-comment-face)
+  												" ")))
+  								 
+  								 mode-line-format-right-align
+  								 "  "
+  								 (:eval (propertize mode-name 'face 'font-lock-constant-face))
+  								 "  "
+  								 mode-line-misc-info
+  								 mode-line-end-spaces
+  								 ))
+#+end_src
+
 ** Reversible ~C-x 1~
-This is a really handy rebind. Whenn now pressing ~C-x 1~ once, it does the normal behaviour but if I do
+This is a really handy rebind. When now pressing ~C-x 1~ once, it does the normal behaviour but if I do
 it a second time it actually reverts to the frame configuration I had before. 
 https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 #+begin_src elisp
@@ -272,7 +287,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 #+begin_src elisp
   (use-package avy
     :bind
-    ("C-ö" . avy-goto-char-timer))
+    ("C-ä" . avy-goto-char-timer))
 #+end_src
 *** Consult
 #+begin_src elisp
@@ -410,7 +425,11 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
   		  embark-highlight-indicator
   		  embark-isearch-highlight-indicator)))
 #+end_src
-*** Completion
+**** Embark-Consult integration
+#+begin_src elisp
+(use-package embark-consult)
+#+end_src
+*** Completion Preview
 #+begin_src elisp
   (use-package completion-preview
     :ensure nil
@@ -450,7 +469,6 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 #+end_src
 *** Cape
 #+begin_src elisp
-
   (use-package cape
     :config
     ;; This is for the global value.
@@ -484,6 +502,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     (setq completion-category-overrides '((file (styles basic partial-completion)))))
 #+end_src
 *** Yasnippets
+This sometimes conflicts with the completion I set up [[#completion-preview][above]], because the tab key is now used for movable actions. In the future I would like to sort this out, so that your snippets always has priority over default completion, but currently I don't know how to do that, so I will be looking into that.
 #+begin_src elisp
   (use-package yasnippet
     :init
@@ -530,7 +549,11 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     (setq org-return-follows-link t)
     (setq org-startup-indented t)
     (setq org-directory "~/org"
-        	org-agenda-files (directory-files-recursively org-directory "\\.org\\'"))
+  		org-agenda-files (directory-files-recursively org-directory "\\.org\\'"))
+    (defun my/org-ogenda-files-update ()
+  	"Update my agenda files to all my org files"
+  	(interactive)
+  	(setq org-agenda-files (directory-files-recursively org-directory "\\.org\\'")))
     :config
     (require 'org-faces)
     (custom-set-faces
@@ -580,7 +603,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     	 ("g" "Gedanken" entry "** %? :gedanken:"
     	  :target (file+head+olp "%<%Y-%m-%d>.org"
     							 "%[~/org/roam/templates/Daily.org]"
-    							 ("Gedanken")))
+  							                             ("Gedanken")))
     	 ("G" "Gefühle" entry "** %?"
     	  :target (file+head+olp "%<%Y-%m-%d>.org"
     							 "%[~/org/roam/templates/Daily.org]"
@@ -590,6 +613,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     							 "%[~/org/roam/templates/Daily.org]"
     							 ("Geschehen"))))
      )
+    ;; I plan on creating more capture templates in the future, but currently this is enough for me.
     (org-roam-capture-templates
      '(("d" "default" plain "%?" :target (file+head
   										"%<%Y%m%d%H%M%S>-${slug}.org" "#+title: ${title}")
@@ -727,12 +751,13 @@ Idk why nix does not have a treesitter parser yet.
     :custom
     (d2-flags (list "--layout" "elk" "--theme" "200" "--sketch")))
 #+end_src
-** olivetti
+** Writing
+*** olivetti
 #+begin_src elisp
   (use-package olivetti
     :hook (olivetti-mode . (lambda () (display-line-numbers-mode -1)))
     :custom
-    (olivetti-body-width 0.75))
+    (olivetti-body-width 0.6))
 #+end_src
 ** Direnv
 #+begin_src elisp
@@ -747,24 +772,25 @@ Idk why nix does not have a treesitter parser yet.
     :config
     (require 'emms-setup)
     (require 'emms-player-mpd)
+    (require 'emms-player-mpv)
+    (require 'emms-info-mpd)
     (emms-all)
+    (emms-default-players)
     (setq emms-player-mpd-music-directory "/home/lukas/HDD/music")
-    (add-to-list 'emms-player-list 'emms-player-mpd)
+    (setq emms-info-functions '(emms-info-native emms-info-mpd))
     (setq emms-seek-seconds 5)
-    (setq emms-player-list '(emms-player-mpd))
     (setq emms-info-functions '(emms-info-mpd))
     (setq emms-player-mpd-server-name "localhost")
     (setq emms-player-mpd-server-port "6600") ; one six away from the devil
     (setq emms-source-file-default-directory "~/HDD/music/")
-    (require 'emms-info-mpd)
     (add-to-list 'emms-info-functions 'emms-info-mpd)
     (defun my-emms-track-description (track)
-    	"Short description: Artist - Title, or file name without directory."
-    	(let ((artist (emms-track-get track 'info-artist))
+      "Short description: Artist - Title, or file name without directory."
+      (let ((artist (emms-track-get track 'info-artist))
             (title  (emms-track-get track 'info-title)))
         (cond ((and artist title) (format "%s - %s" artist title))
-    			(title title)
-    			(t (file-name-sans-extension (file-name-nondirectory (emms-track-name track)))))))
+      		(title title)
+      		(t (file-name-sans-extension (file-name-nondirectory (emms-track-name track)))))))
 
     (setq emms-track-description-function #'my-emms-track-description)
     (emms-player-mpd-connect)
@@ -779,6 +805,27 @@ Idk why nix does not have a treesitter parser yet.
     ("<XF86AudioStop>" . emms-stop)
     )
 #+end_src
+
+** Speech Recognition
+I am currently experimenting with speech recognition in Emacs. This just uses the normal whisper-cpp that whisper.el comes with. In the future, I also want to experiment with different models such as orukeet.
+Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[https://sachachua.com/dotemacs][config]]
+#+begin_src elisp
+  (use-package whisper
+    :bind
+    ("C-ö" . whisper-run)
+    :custom
+    (whisper-language "auto")
+    ; Use custom orukeet model.
+    (whisper-server-mode 'openai
+  					   whisper-openai-api-baseurl "http://127.0.0.1:8000/"
+  					   whisper-openai-api-key "local"
+  					   whisper-openai-model "orukeet"
+  					   whisper-language "auto"
+  					   whisper-translate nil))
+#+end_src
+
+I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
+
 ** Mail
 #+begin_src elisp
   (use-package mu4e
@@ -839,6 +886,7 @@ Idk why nix does not have a treesitter parser yet.
   										 (:maildir "/iserv/Drafts"	      :key ?d)
   										 (:maildir "/iserv/Archive"	      :key ?a))))))))
 #+end_src
+
 *** org-msg
 Don't know how I feel about this ...
 #+begin_src elisp
@@ -922,11 +970,14 @@ Don't know how I feel about this ...
     (newsticker-url-list
      '(("Sacha Chua" "https://sachachua.com/blog/feed/index.xml"))))
 #+end_src
+
 ** Honorable Mentions
 Some config stolen from here: https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 Of cource we can also not forget the goat Sacha Chua: https://sachachua.com/dotemacs/index.html
 She is really inspiring to me, just because she is such a joyful person. And of course is in love with emacs.
 Just like all of us, right? 😉
+/Obsessed might be the correct wording here./
+
 
 # Local Variables:
 # jinx-local-words: "Magit erc newsticker"

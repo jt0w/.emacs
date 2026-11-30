@@ -42,12 +42,24 @@
         epkgs.use-package
         epkgs.general
         epkgs.elpaDevelPackages.org
+        (epkgs.melpaBuild {
+          pname = "whisper.el";
+          ename = "whisper";
+          version = "0.4.9";
+          src = pkgs.fetchFromGitHub {
+            owner = "natrys";
+            repo = "whisper.el";
+            rev = "dfec03903fe57a99e9e1df3bb0d67395e7a53b8d";
+            hash = "sha256-EGfw0MbyzMn1LR7CV9ltUZs7YmqFu3AiPg8LynWbkbQ=";
+          };
+          recipe = pkgs.writeText "recipe" ''
+            (whisper :repo "natrys/whisper.el" :fetcher github)
+          '';
+        })
 
         pkgs.graphviz
         pkgs.tinymist
-        # pkgs.hunspellDicts.de_DE
-        # pkgs.hunspellDicts.en_GB-ise
-		];
+        ];
     };
   in {
     packages.${system}.default = pkgs.symlinkJoin {
@@ -57,12 +69,13 @@
       postBuild = let
         hunspell = pkgs.hunspell.withDicts (dicts: with dicts; [de_DE en_GB-ise]);
       in ''
-            wrapProgram $out/bin/emacs \
-            --prefix XDG_DATA_DIRS : ${hunspell}/share \
-            --prefix DICPATH : ${hunspell}/share/hunspell \
-            --prefix PATH : ${pkgs.lib.makeBinPath [
+        wrapProgram $out/bin/emacs \
+        --prefix XDG_DATA_DIRS : ${hunspell}/share \
+        --prefix DICPATH : ${hunspell}/share/hunspell \
+        --prefix PATH : ${pkgs.lib.makeBinPath [
           pkgs.jdt-language-server
           pkgs.d2
+          pkgs.cmake
           (pkgs.texliveBasic.withPackages (
             ps:
               with ps; [
