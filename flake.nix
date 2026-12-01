@@ -89,6 +89,10 @@
                 hyperref
                 capt-of
                 cm-super
+                setspace
+				babel
+				babel-german
+                geometry
 
                 pgfplots
               ]
