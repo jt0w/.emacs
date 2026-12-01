@@ -94,7 +94,6 @@ I want to factor out all of these options into their own source blocks at some t
     (setq-default
      indents-tab-mode nil
      tab-width 4
-     cursor-type 'bar
      cursor-in-non-selected-windows nil
      )
     (tool-bar-mode 0)
