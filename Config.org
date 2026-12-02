@@ -562,6 +562,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     
     (add-to-list 'display-buffer-alist
         		   '("^\\*Org-Babel Error Output\\*$" . (display-buffer-no-window)))
+    (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
     :bind
     ("C-c a" . org-agenda)
     ("C-c c" . org-capture)
