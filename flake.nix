@@ -76,6 +76,7 @@
           pkgs.jdt-language-server
           pkgs.d2
           pkgs.cmake
+          pkgs.gnuplot
           (pkgs.texliveBasic.withPackages (
             ps:
               with ps; [
@@ -90,8 +91,8 @@
                 capt-of
                 cm-super
                 setspace
-				babel
-				babel-german
+                babel
+                babel-german
                 geometry
 
                 pgfplots

@@ -13,6 +13,7 @@
   - [[#utility-plugins][Utility Plugins]]
   - [[#dired][Dired]]
   - [[#vterm][Vterm]]
+  - [[#miniedit][Miniedit]]
   - [[#multiple-cursors][Multiple Cursors]]
   - [[#perspective][Perspective]]
   - [[#completion][Completion]]
@@ -101,13 +102,13 @@ I want to factor out all of these options into their own source blocks at some t
     (scroll-bar-mode 0)
     (column-number-mode 1)
     (show-paren-mode 1)
-    (global-visual-line-mode)
-    (global-hl-line-mode)
-    (global-auto-revert-mode)
+    (global-visual-line-mode 1)
+    (global-hl-line-mode 1)
+    (global-display-line-numbers-mode 1)
+    (global-auto-revert-mode 1)
     (savehist-mode 1)
     (recentf-mode 1)
     (global-eldoc-mode 1)
-
     :bind
     ("<escape>" . keyboard-escape-quit)
     ("C-x C" . compile)
@@ -128,26 +129,27 @@ I want to factor out all of these options into their own source blocks at some t
 #+end_src
 ** Mode line
 #+begin_src elisp
-  (setq-default mode-line-format '(" "
-  								 (:eval mode-line-modified)
-  								 " "
-  								 (:eval (propertize (buffer-name) 'face 'font-lock-constant-face))
-  								 (:eval (when-let ((proc mode-line-process)) (list  " " proc " ")))
-  								 " %l:%c (%p)"
-  								 
-  								 (:eval (when-let ((vc vc-mode))
-  										  (list " "
-  												(propertize (substring vc 5)
-  															'face 'font-lock-comment-face)
-  												" ")))
-  								 
-  								 mode-line-format-right-align
-  								 "  "
-  								 (:eval (propertize mode-name 'face 'font-lock-constant-face))
-  								 "  "
-  								 mode-line-misc-info
-  								 mode-line-end-spaces
-  								 ))
+  (setq-default mode-line-format
+  			  '(" "
+  				(:eval mode-line-modified)
+  				" "
+  				(:eval (propertize (buffer-name) 'face 'font-lock-constant-face))
+  				(:eval (when-let ((proc mode-line-process)) (list  " " proc " ")))
+  				" %l:%c (%p)"
+  				
+  				(:eval (when-let ((vc vc-mode))
+  						 (list " "
+  							   (propertize (substring vc 5)
+  										   'face 'font-lock-comment-face)
+  							   " ")))
+  				
+  				mode-line-format-right-align
+  				"  "
+  				(:eval (propertize mode-name 'face 'font-lock-constant-face))
+  				"  "
+  				mode-line-misc-info
+  				mode-line-end-spaces
+  				))
 #+end_src
 
 ** Reversible ~C-x 1~
@@ -216,8 +218,10 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 #+begin_src elisp
   (use-package dired
     :ensure nil
+    :hook
+    (dired-mode . dired-hide-details-mode)
     :custom
-    dired-listing-switches "-alh"
+    dired-listing-switches "-kalh"
     dired-mouse-drag-files t
     :init
     (setq-default dired-dwim-target t))
@@ -234,6 +238,12 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     (vterm-timer-delay nil)
     )
   (use-package multi-vterm)
+#+end_src
+** Miniedit
+#+begin_src elisp
+  (use-package miniedit
+    :commands minibuffer-edit
+    :init (miniedit-install))
 #+end_src
 ** Multiple Cursors
 #+begin_src elisp
@@ -541,8 +551,6 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
 #+begin_src elisp
   (use-package org
     :ensure nil
-    :hook (org-mode . org-latex-preview-mode)
-    :hook (org-mode . org-cdlatex-mode)
     :hook (org-agenda-mode . olivetti-mode)
     :hook (org-mode . org-link-preview-refresh)
     :hook (org-babel-after-execute . org-link-preview-refresh)
@@ -562,7 +570,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     
     (add-to-list 'display-buffer-alist
         		   '("^\\*Org-Babel Error Output\\*$" . (display-buffer-no-window)))
-    (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
+
     :bind
     ("C-c a" . org-agenda)
     ("C-c c" . org-capture)
@@ -575,8 +583,6 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-log-done 'time)
     (org-log-into-drawer t)
     (org-confirm-babel-evaluate nil)
-    (org-startup-with-latex-preview t)
-    (org-latex-preview-mode-display-live t)
     (org-pretty-entities t)
     (org-todo-keywords
      '((sequence "TODO(t)" "PAUSED(p!)" "|" "DONE(d)" "CANCELED(c@)")))
@@ -726,6 +732,14 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
 #+end_src
 *** Latex stuff
 #+begin_src elisp
+  (with-eval-after-load 'org
+    (add-hook 'org-mode 'org-latex-preview-mode)
+    (add-hook 'org-mode 'org-cdlatex-mode)
+
+    (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
+    (setq org-latex-preview-mode-display-live t)
+    (setq org-latex-preview-mode-update-delay 0.25))
+
   (use-package auctex)
   (use-package cdlatex)
 #+end_src
@@ -914,7 +928,7 @@ Don't know how I feel about this ...
   		org-msg-startup "hidestars indent inlineimages"
   		org-msg-greeting-fmt "\n%s,\n\n"
   		org-msg-greeting-name-limit 3
-  		org-msg-default-alternatives '((new		. (text html))
+  		org-msg-default-alternatives '((new		. (text ))
   									   (reply-to-html	. (text html))
   									   (reply-to-text	. (text)))
   		org-msg-convert-citation t)
@@ -922,16 +936,8 @@ Don't know how I feel about this ...
 #+end_src
 ** Ui
 *** Theme
+I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool.
 #+begin_src  elisp
-  ;; (use-package doom-themes
-  ;;   :custom
-  ;;   (doom-themes-enable-bold t)   ; if nil, bold is universally disabled
-  ;;   (doom-themes-enable-italic t) ; if nil, italics is universally disabled
-  ;;   :config
-  ;;   (load-theme 'doom-moonlight t)
-
-  ;;   (doom-themes-visual-bell-config)
-  ;;   (doom-themes-org-config))
   (use-package ef-themes
     :config
     (load-theme 'ef-dream))
