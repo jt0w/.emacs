@@ -734,6 +734,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
 #+end_src
 *** Latex stuff
 #+begin_src elisp
+  (use-package citeproc)
   (with-eval-after-load 'org
     (add-hook 'org-mode 'org-latex-preview-mode)
     (add-hook 'org-mode 'org-cdlatex-mode)
@@ -742,6 +743,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (setq org-latex-caption-above nil)
     (setq org-latex-preview-mode-display-live t)
     (setq org-latex-preview-mode-update-delay 0.25)
+    (setq org-cite-activate-processor nil)
     (setq org-latex-pdf-process (list "latexmk -f -pdf %f")))
 
   (use-package auctex)
@@ -975,7 +977,6 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
   (use-package pdf-tools
     :hook (pdf-view-mode .  (lambda ()
   							(display-line-numbers-mode -1)
-  							(pdf-view-roll-minor-mode t)
   							(pdf-view-themed-minor-mode t)
   							))
     :config
