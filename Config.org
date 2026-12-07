@@ -647,7 +647,9 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   		 :map org-mode-map
   		 ("C-c n l" . org-roam-buffer-toggle)
   		 ("C-c n i" . org-roam-node-insert)
-  		 ("C-c n a" . org-roam-alias-add))
+  		 ("C-c n a a" . org-roam-alias-add)
+  		 ("C-c n a t" . org-roam-tag-add)
+  		 )
     :config
     (require 'org-roam-dailies)
     (keymap-global-set "C-c n d" org-roam-dailies-map)
@@ -738,7 +740,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
 
     (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
     (setq org-latex-preview-mode-display-live t)
-    (setq org-latex-preview-mode-update-delay 0.25))
+    (setq org-latex-preview-mode-update-delay 0.25)
+    (setq org-latex-pdf-process (list "latexmk -f -pdf %f")))
 
   (use-package auctex)
   (use-package cdlatex)
@@ -970,7 +973,8 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 #+begin_src elisp
   (use-package pdf-tools
     :hook (pdf-view-mode .  (lambda ()
-  							;; (pdf-view-roll-minor-mode t)
+  							(display-line-numbers-mode -1)
+  							(pdf-view-roll-minor-mode t)
   							(pdf-view-themed-minor-mode t)
   							))
     :config

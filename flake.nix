@@ -95,7 +95,10 @@
                 babel-german
                 geometry
 
+				latexmk				
                 pgfplots
+                pdfpages
+				pdflscape
               ]
           ))
         ]}
