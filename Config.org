@@ -739,6 +739,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (add-hook 'org-mode 'org-cdlatex-mode)
 
     (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
+    (setq org-latex-caption-above nil)
     (setq org-latex-preview-mode-display-live t)
     (setq org-latex-preview-mode-update-delay 0.25)
     (setq org-latex-pdf-process (list "latexmk -f -pdf %f")))
