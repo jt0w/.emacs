@@ -53,6 +53,7 @@
   - [[#speech-recognition][Speech Recognition]]
     - [[#voice-commands][Voice Commands]]
     - [[#voice-commmands][Voice commmands]]
+  - [[#tts][TTS]]
   - [[#mail][Mail]]
     - [[#org-msg][org-msg]]
   - [[#pipewire][Pipewire]]
@@ -839,7 +840,8 @@ Idk why nix does not have a treesitter parser yet.
 #+end_src
 
 ** Speech Recognition
-I am currently experimenting with speech recognition in Emacs. This just uses the normal whisper-cpp that whisper.el comes with. In the future, I also want to experiment with different models such as orukeet.
+I am currently experimenting with speech recognition in Emacs.
+I'm currently using [[https://oruk.ai/models/orukeet][Orukeet]], but in the future I may want to experiment with other models such as Cohere Transcribe (Nano). See [[https://sachachua.com/blog/2026/12/plugging-cohere-transcribe-2-nano-into-my-sachac-whisper-el-speech-recognition-setup-for-emacs/][this blog post from Sacha Chua]]
 Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[https://sachachua.com/dotemacs][config]]
 #+begin_src elisp
   (use-package whisper
@@ -859,8 +861,7 @@ Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[h
 I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
 
 *** TODO Voice Commands
-Here I want to use also whisper.el to transcribe it instead of talon, which is proprietary.
-The challenges here is that whisper also transcribes punctuation, which is not needed. See Sasha Chua's version,  where she filters out.
+
 #+begin_src elisp
   (defun sacha-phony-sanitize-literal (s)
     "Lowercase and remove punctuation in S."
@@ -909,11 +910,31 @@ The challenges here is that whisper also transcribes punctuation, which is not n
     "Open notes org file."
     (org-capture-goto-target "n"))
 
+  (phony-defun school-projects ("school projects")
+    "Goto my school projects."
+    (find-file "~/org/schule/"))
+
   (phony-defun emacs-config ("let's configure emacs")
     "Goto emacs configuration"
     (find-file "~/.emacs/Config.org"))
+
+  (phony-defun new-task ("new task")
+    "new task"
+    (org-capture-string nil "t")
+    (whisper-run))
+
+  (phony-defun new-task ("new note")
+    "new note"
+    (org-capture-string nil "n")
+    (whisper-run))
 #+end_src
 
+** TTS
+I want to incorporate Kokoro fast API into this, but currently I'm having some problems with that, so I'll just stick with SPD normal TTS, which sounds very robotic.
+
+#+begin_src elisp
+  (use-package speechd-el)
+#+end_src
 ** Mail
 #+begin_src elisp
   (use-package mu4e
