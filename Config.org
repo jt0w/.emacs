@@ -52,6 +52,7 @@
   - [[#direnv][Direnv]]
   - [[#emms][emms]]
   - [[#speech-recognition][Speech Recognition]]
+    - [[#transcription-mode][Transcription (Mode)]]
     - [[#voice-commands][Voice Commands]]
     - [[#voice-commmands][Voice commmands]]
   - [[#tts][TTS]]
@@ -864,10 +865,73 @@ Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[h
     (whisper-openai-model "orukeet")
     (whisper-language "auto")
     (whisper-translate nil)
-    (whisper-return-cursor-to-start nil))   
+    (whisper-return-cursor-to-start nil))
 #+end_src
 
 I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
+
+#+begin_src elisp
+  (defvar my/whisper-dir "/tmp/whisper/")
+
+  (if (not (f-exists? my/whisper-dir))
+      (mkdir my/whisper-dir))
+
+  (defun my/whisper-auto-set-temp-file ()
+    (setq whisper--temp-file
+      	(expand-file-name
+      	 (format-time-string "%Y-%m-%d-%H-%M-%S.wav")
+      	 my/whisper-dir))
+    (with-current-buffer (get-buffer-create "*transcript*")
+      (let ((inhibit-read-only t))
+  	  (goto-char (point-max))
+        (insert (format-time-string "%Y-%m-%d-%H-%M-%S: ")))))
+
+  (defun my/whisper-transcription-delete-if-nothing-captured ()
+    (with-current-buffer (get-buffer-create "*transcript*")
+      (let ((inhibit-read-only t))
+    	  (goto-char (point-max))
+    	  (print (current-column))
+    	  (print (length (format-time-string "%Y-%m-%d-%H-%M-%S: ")))
+    	  (if (eq (+ (current-column) 1) (length (format-time-string "%Y-%m-%d-%H-%M-%S: ")))
+    		  (insert "\n")))))
+
+  (defun my/whisper-cleanup-advice (orig &rest args)
+    (unwind-protect
+        (apply orig args)
+      (my/whisper-transcription-delete-if-nothing-captured)))
+
+  (with-eval-after-load 'whisper
+    (add-hook 'whisper-before-transcription-hook #'my/whisper-auto-set-temp-file)
+    (advice-add 'whisper--handle-transcription-output
+                :around #'my/whisper-cleanup-advice))
+#+end_src
+
+*** Transcription (Mode)
+Maybe in the future only allow one replaying to be happening at the same time, but too lazy for that right now.
+#+begin_src elisp
+  (defvar-keymap transcription-mode-map
+    :doc "Keymap for transcription-mode"
+    "RET" #'transcription/play-file)
+
+  (define-derived-mode transcription-mode special-mode "Transcription"
+    "Major mode for transcription buffer")
+
+  (defun transcription/play-file ()
+    "Goto the file of the current transcription line."
+    (interactive)
+    (message "replaying capture")
+    (let ((text (buffer-substring (line-beginning-position) (line-end-position))))
+  	(start-process "mpv" nil "mpv" (format "%s/%s.wav" my/whisper-dir (car (s-split ":" text))))))
+
+
+  (defun transcription/open-transcript ()
+    (interactive)
+    (with-current-buffer (get-buffer-create "*transcript*")
+  	(transcription-mode)
+  	(pop-to-buffer (current-buffer))))
+
+  (global-set-key (kbd "C-c t") 'transcription/open-transcript)
+#+end_src
 
 *** TODO Voice Commands
 
@@ -887,9 +951,9 @@ I really want to do more voice recognition because I think it's very powerful an
 
   (defun my/try-phony (text)
     (condition-case nil
-    	  (progn (phony-evaluate-as-event text)
-    			 "")
-    	(user-error text)))
+  	  (progn (phony-evaluate-as-event text)
+  			 "")
+  	(user-error text)))
 
 
   (defun my/insert (s)
@@ -897,19 +961,17 @@ I really want to do more voice recognition because I think it's very powerful an
 
   (defun my/transcribe (text)
     (with-current-buffer (get-buffer-create "*transcript*")
-    	(special-mode)
-    	(let ((inhibit-read-only t))
+  	(let ((inhibit-read-only t))
   	  (goto-char (point-max))
-    	  (insert (format "%s: %s\n" (format-time-string "%H:%M") text))))
+  	  (insert (format "%s\n" text))))
     text)
 
   (defun my/clear-transcript ()
     "Clear *transcript* buffer"
     (interactive)
-      (with-current-buffer (get-buffer-create "*transcript*")
-    	  (special-mode)
-    	  (let ((inhibit-read-only t))
-  		(erase-buffer))))
+    (with-current-buffer (get-buffer-create "*transcript*")
+    	(let ((inhibit-read-only t))
+  	  (erase-buffer))))
 
   (with-eval-after-load 'whisper
     (setq whisper-insert-text-at-point
@@ -960,6 +1022,7 @@ I want to incorporate Kokoro fast API into this, but currently I'm having some p
 #+begin_src elisp
   (use-package speechd-el)
 #+end_src
+
 ** Mail
 #+begin_src elisp
   (use-package mu4e
