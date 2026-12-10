@@ -908,7 +908,12 @@ The challenges here is that whisper also transcribes punctuation, which is not n
   (phony-defun notes ("open notes")
     "Open notes org file."
     (org-capture-goto-target "n"))
+
+  (phony-defun emacs-config ("let's configure emacs")
+    "Goto emacs configuration"
+    (find-file "~/.emacs/Config.org"))
 #+end_src
+
 ** Mail
 #+begin_src elisp
   (use-package mu4e
