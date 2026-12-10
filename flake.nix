@@ -43,14 +43,14 @@
         epkgs.general
         epkgs.elpaDevelPackages.org
         (epkgs.melpaBuild {
-          pname = "whisper.el";
           ename = "whisper";
+          pname = "whisper.el";
           version = "0.4.9";
           src = pkgs.fetchFromGitHub {
-            owner = "natrys";
+            owner = "sachac";
             repo = "whisper.el";
-            rev = "dfec03903fe57a99e9e1df3bb0d67395e7a53b8d";
-            hash = "sha256-EGfw0MbyzMn1LR7CV9ltUZs7YmqFu3AiPg8LynWbkbQ=";
+            rev = "5e6c4886bdff0f483516ff99684e71689216b596";
+            hash = "sha256-LUgzdRNZZJ3p9mKVpaV0xuscotTCFEe503pFpj2sfsg=";
           };
           recipe = pkgs.writeText "recipe" ''
             (whisper :repo "natrys/whisper.el" :fetcher github)

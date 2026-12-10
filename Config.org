@@ -52,8 +52,10 @@
   - [[#emms][emms]]
   - [[#speech-recognition][Speech Recognition]]
     - [[#voice-commands][Voice Commands]]
+    - [[#voice-commmands][Voice commmands]]
   - [[#mail][Mail]]
     - [[#org-msg][org-msg]]
+  - [[#pipewire][Pipewire]]
   - [[#ui][Ui]]
     - [[#theme][Theme]]
     - [[#transparency][Transparency]]
@@ -850,9 +852,9 @@ Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[h
     (whisper-openai-api-key "not needed")
     (whisper-openai-model "orukeet")
     (whisper-language "auto")
-    (whisper-translate nil))   
+    (whisper-translate nil)
+    (whisper-return-cursor-to-start nil))   
 #+end_src
-
 
 I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
 
@@ -860,10 +862,53 @@ I really want to do more voice recognition because I think it's very powerful an
 Here I want to use also whisper.el to transcribe it instead of talon, which is proprietary.
 The challenges here is that whisper also transcribes punctuation, which is not needed. See Sasha Chua's version,  where she filters out.
 #+begin_src elisp
+  (defun sacha-phony-sanitize-literal (s)
+    "Lowercase and remove punctuation in S."
+    (replace-regexp-in-string "[-,\\.!?:]" "" (downcase s)))
 
-  (use-package phony)
+  (use-package phony
+    :init
+    (server-mode 1)
+    (setq phony-export-function #'ignore)
+    (require 'phony-experimental)
+    (phony-experimental-set-parser-literal-normalizer   #'sacha-phony-sanitize-literal)
+    :config
+    (phony-mode 1))
+
+  (defun my-try-phony (text)
+    (condition-case nil
+  	  (progn (phony-evaluate-as-event text)
+  			 "")
+  	(user-error text)))
+
+
+  (defun my-insert (s)
+    (insert s))
+
+  (with-eval-after-load 'whisper
+    (setq whisper-insert-text-at-point
+  		'(
+  		  my-try-phony
+  		  my-insert
+  		  )
+  		))
+
 #+end_src
+*** Voice commmands
 
+#+begin_src elisp
+  (phony-defun save ("save buffer")
+    "Save current buffer."
+    (save-buffer))
+
+  (phony-defun tasks ("open tasks")
+    "Open todos org file."
+    (org-capture-goto-target "t"))
+
+  (phony-defun notes ("open notes")
+    "Open notes org file."
+    (org-capture-goto-target "n"))
+#+end_src
 ** Mail
 #+begin_src elisp
   (use-package mu4e
@@ -940,6 +985,14 @@ Don't know how I feel about this ...
   		org-msg-convert-citation t)
     (org-msg-mode))
 #+end_src
+
+** Pipewire
+#+begin_src elisp
+  (use-package pipewire
+    :bind
+    ("C-c s" . pipewire))
+#+end_src
+
 ** Ui
 *** Theme
 I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool.
@@ -969,7 +1022,6 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 #+begin_src elisp
   (use-package ansi-color
     :hook (compilation-filter . ansi-color-compilation-filter))
-
 #+end_src
 ** Misc
 *** PDF-tools
