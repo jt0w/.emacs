@@ -13,6 +13,7 @@
   - [[#utility-plugins][Utility Plugins]]
   - [[#dired][Dired]]
   - [[#vterm][Vterm]]
+  - [[#paraedit][paraedit]]
   - [[#miniedit][Miniedit]]
   - [[#multiple-cursors][Multiple Cursors]]
   - [[#perspective][Perspective]]
@@ -242,6 +243,11 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     )
   (use-package multi-vterm)
 #+end_src
+** paraedit
+#+begin_src elisp
+  (use-package paredit
+    :hook (emacs-lisp-mode . paredit-mode))
+#+end_src
 ** Miniedit
 #+begin_src elisp
   (use-package miniedit
@@ -258,6 +264,9 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     ("C-c C-<" . mc/mark-all-like-this))
 #+end_src
 ** Perspective
+With this and my transcription using Whisper.
+It doesn't show the =*transcription*= buffer with ~persp-switch-to-buffer*~.
+It's fine for now because I can always just type it in.
 #+begin_src elisp
   (use-package perspective
     :bind
@@ -876,27 +885,43 @@ I really want to do more voice recognition because I think it's very powerful an
     :config
     (phony-mode 1))
 
-  (defun my-try-phony (text)
+  (defun my/try-phony (text)
     (condition-case nil
-  	  (progn (phony-evaluate-as-event text)
-  			 "")
-  	(user-error text)))
+    	  (progn (phony-evaluate-as-event text)
+    			 "")
+    	(user-error text)))
 
 
-  (defun my-insert (s)
+  (defun my/insert (s)
     (insert s))
+
+  (defun my/transcribe (text)
+    (with-current-buffer (get-buffer-create "*transcript*")
+    	(special-mode)
+    	(let ((inhibit-read-only t))
+  	  (goto-char (point-max))
+    	  (insert (format "%s: %s\n" (format-time-string "%H:%M") text))))
+    text)
+
+  (defun my/clear-transcript ()
+    "Clear *transcript* buffer"
+    (interactive)
+      (with-current-buffer (get-buffer-create "*transcript*")
+    	  (special-mode)
+    	  (let ((inhibit-read-only t))
+  		(erase-buffer))))
 
   (with-eval-after-load 'whisper
     (setq whisper-insert-text-at-point
-  		'(
-  		  my-try-phony
-  		  my-insert
-  		  )
-  		))
-
+    		'(
+    		  my/transcribe
+    		  my/try-phony
+    		  my/insert
+    		  )
+    		))
 #+end_src
-*** Voice commmands
 
+*** Voice commmands
 #+begin_src elisp
   (phony-defun save ("save buffer")
     "Save current buffer."
