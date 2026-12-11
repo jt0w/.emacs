@@ -774,7 +774,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     :bind (("C-$" . jinx-correct)
            ("C-M-$" . jinx-languages))
     :config
-    (setq jinx-languages "de_DE en_GB"))
+    (setq jinx-languages "de_DE en_GB la"))
 #+end_src
 *** Nix
 Idk why nix does not have a treesitter parser yet.
@@ -866,6 +866,7 @@ Idk why nix does not have a treesitter parser yet.
     :config
     (hyperbole-mode))
 #+end_src
+
 ** Speech Recognition
 I am currently experimenting with speech recognition in Emacs. 
 I'm currently using [[https://oruk.ai/models/orukeet][Orukeet]], but in the future I may want to experiment with other models such as Cohere Transcribe (Nano). See [[https://sachachua.com/blog/2026/12/plugging-cohere-transcribe-2-nano-into-my-sachac-whisper-el-speech-recognition-setup-for-emacs/][this blog post from Sacha Chua]]

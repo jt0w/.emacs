@@ -79,9 +79,11 @@
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = let
         hunspell = pkgs.hunspell.withDicts (dicts: with dicts; [de_DE en_GB-ise]);
+  aspell = pkgs.aspellWithDicts (dicts: [dicts.la]);
       in ''
         wrapProgram $out/bin/emacs \
         --prefix XDG_DATA_DIRS : ${hunspell}/share \
+        --set ASPELL_CONF "dict-dir ${aspell}/lib/aspell" \
         --prefix DICPATH : ${hunspell}/share/hunspell \
         --prefix PATH : ${pkgs.lib.makeBinPath [
           pkgs.jdt-language-server
