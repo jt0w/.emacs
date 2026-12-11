@@ -1111,9 +1111,9 @@ Don't know how I feel about this ...
   		org-msg-startup "hidestars indent inlineimages"
   		org-msg-greeting-fmt "\n%s,\n\n"
   		org-msg-greeting-name-limit 3
-  		org-msg-default-alternatives '((new		. (text ))
+  		org-msg-default-alternatives '((new		. (text html))
   									   (reply-to-html	. (text html))
-  									   (reply-to-text	. (text)))
+  									   (reply-to-text	. (text html)))
   		org-msg-convert-citation t)
     (org-msg-mode))
 #+end_src
