@@ -1,3 +1,4 @@
+
 #+title: Emacs Config
 #+property: header-args :tangle yes :lexical t
 
@@ -51,6 +52,7 @@
     - [[#olivetti][olivetti]]
   - [[#direnv][Direnv]]
   - [[#emms][emms]]
+  - [[#hyperbole][Hyperbole]]
   - [[#speech-recognition][Speech Recognition]]
     - [[#transcription-mode][Transcription (Mode)]]
     - [[#voice-commands][Voice Commands]]
@@ -119,6 +121,7 @@ I want to factor out all of these options into their own source blocks at some t
     ("C-x C" . compile)
     ("C-x c" . recompile))
 #+end_src
+
 ** Fonts
 #+begin_src elisp
   (set-frame-font "Iosevka Jt0w 14")
@@ -132,6 +135,7 @@ I want to factor out all of these options into their own source blocks at some t
   (my/setup-nerd-fonts)
   (add-hook 'after-make-frame-functions #'my/setup-nerd-fonts)
 #+end_src
+
 ** Mode line
 #+begin_src elisp
   (setq-default mode-line-format
@@ -156,7 +160,6 @@ I want to factor out all of these options into their own source blocks at some t
   				mode-line-end-spaces
   				))
 #+end_src
-
 ** Reversible ~C-x 1~
 This is a really handy rebind. When now pressing ~C-x 1~ once, it does the normal behaviour but if I do
 it a second time it actually reverts to the frame configuration I had before. 
@@ -560,6 +563,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (use-package project
     :ensure nil)
 #+end_src
+
 ** Org
 #+begin_src elisp
   (use-package org
@@ -849,8 +853,21 @@ Idk why nix does not have a treesitter parser yet.
     )
 #+end_src
 
+
+** Hyperbole
+#+begin_src elisp
+  (use-package hyperbole
+    :bind
+    ("C-c s" . hyrolo-grep)
+    :custom
+    (hyrolo-file-list
+     '("~/.rolo.org"
+     "~/org/"))
+    :config
+    (hyperbole-mode))
+#+end_src
 ** Speech Recognition
-I am currently experimenting with speech recognition in Emacs.
+I am currently experimenting with speech recognition in Emacs. 
 I'm currently using [[https://oruk.ai/models/orukeet][Orukeet]], but in the future I may want to experiment with other models such as Cohere Transcribe (Nano). See [[https://sachachua.com/blog/2026/12/plugging-cohere-transcribe-2-nano-into-my-sachac-whisper-el-speech-recognition-setup-for-emacs/][this blog post from Sacha Chua]]
 Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[https://sachachua.com/dotemacs][config]]
 #+begin_src elisp
@@ -1101,10 +1118,11 @@ Don't know how I feel about this ...
 #+end_src
 
 ** Pipewire
+
 #+begin_src elisp
   (use-package pipewire
     :bind
-    ("C-c s" . pipewire))
+    ("C-c ü" . pipewire))
 #+end_src
 
 ** Ui

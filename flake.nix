@@ -35,6 +35,16 @@
               done
             '';
         });
+        hyperbole = epkgs.hyperbole.overrideAttrs (old: {
+          postInstall =
+            (old.postInstall or "")
+            + ''
+              			for dir in $out/share/emacs/site-lisp/elpa/hyperbole-*; do
+                            emacs --batch -l loaddefs-gen \
+                              --eval "(loaddefs-generate \"$dir/kotl\" \"$dir/kotl/kotl-autoloads.el\")"
+                          done
+            '';
+        });
       };
 
       extraEmacsPackages = epkgs: [
@@ -42,6 +52,7 @@
         epkgs.use-package
         epkgs.general
         epkgs.elpaDevelPackages.org
+
         (epkgs.melpaBuild {
           ename = "whisper";
           pname = "whisper.el";
@@ -59,7 +70,7 @@
 
         pkgs.graphviz
         pkgs.tinymist
-        ];
+      ];
     };
   in {
     packages.${system}.default = pkgs.symlinkJoin {
@@ -95,10 +106,10 @@
                 babel-german
                 geometry
 
-				latexmk				
+                latexmk
                 pgfplots
                 pdfpages
-				pdflscape
+                pdflscape
               ]
           ))
         ]}
