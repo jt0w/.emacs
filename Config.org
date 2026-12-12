@@ -1042,6 +1042,11 @@ Maybe in the future only allow one replaying to be happening at the same time, b
     (org-capture-string nil "n")
     (whisper-run))
 
+  (phony-defun new-task ("new event")
+    "new note"
+    (org-capture-string nil "e")
+    (whisper-run))
+
   (phony-defun open-transcript ("open transcript")
     "Open *transcript* buffer"
     (transcription/open-transcript))
