@@ -1149,8 +1149,8 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 #+end_src
 *** Transparency
 #+begin_src elisp
-  (add-to-list 'default-frame-alist '(alpha-background . 100)) ; For all new frames henceforth
-  (set-frame-parameter nil 'alpha-background 100) ; For current frame;
+  (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
+  (set-frame-parameter nil 'alpha-background 95) ; For current frame;
 #+end_src
 *** nerd-icons
 #+begin_src elisp
