@@ -69,6 +69,8 @@
   - [[#misc][Misc]]
     - [[#pdf-tools][PDF-tools]]
     - [[#erc][erc]]
+    - [[#etherpad][etherpad]]
+    - [[#tmr][tmr]]
     - [[#newsticker][newsticker]]
   - [[#honorable-mentions][Honorable Mentions]]
 
@@ -948,7 +950,8 @@ Maybe in the future only allow one replaying to be happening at the same time, b
   	(transcription-mode)
   	(pop-to-buffer (current-buffer))))
 
-  (global-set-key (kbd "C-c t") 'transcription/open-transcript)
+  (global-set-key (kbd "C-c o t") 'transcription/open-transcript)
+
 #+end_src
 
 *** TODO Voice Commands
@@ -1032,6 +1035,10 @@ Maybe in the future only allow one replaying to be happening at the same time, b
     "new note"
     (org-capture-string nil "n")
     (whisper-run))
+
+  (phony-defun open-transcript ("open transcript")
+    "Open *transcript* buffer"
+    (transcription/open-transcript))
 #+end_src
 
 ** TTS
@@ -1154,6 +1161,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 *** ANSI sequences in comp-mode
 #+begin_src elisp
   (use-package ansi-color
+	  :ensure nil ; built-in :) 
     :hook (compilation-filter . ansi-color-compilation-filter))
 #+end_src
 ** Misc
@@ -1176,7 +1184,19 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
   		  (lambda ()
   			(setq show-trailing-whitespace nil)))
 #+end_src
-
+*** etherpad
+#+begin_src elisp
+  (use-package etherpad)
+#+end_src
+*** tmr
+#+begin_src elisp
+  (use-package tmr
+    :bind
+    ("C-c t t" . tmr)
+    ("C-c t l" . tmr-list-timers)
+    :config
+    (tmr-mode-line-mode))
+#+end_src
 *** newsticker
 #+begin_src elisp
   (use-package newsticker
