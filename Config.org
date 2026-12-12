@@ -55,7 +55,7 @@
   - [[#hyperbole][Hyperbole]]
   - [[#speech-recognition][Speech Recognition]]
     - [[#transcription-mode][Transcription (Mode)]]
-    - [[#voice-commands][Voice Commands]]
+    - [[#phony][Phony]]
     - [[#voice-commmands][Voice commmands]]
   - [[#tts][TTS]]
   - [[#mail][Mail]]
@@ -960,7 +960,7 @@ Maybe in the future only allow one replaying to be happening at the same time, b
 
 #+end_src
 
-*** TODO Voice Commands
+*** Phony
 
 #+begin_src elisp
   (defun sacha-phony-sanitize-literal (s)
@@ -1024,6 +1024,10 @@ Maybe in the future only allow one replaying to be happening at the same time, b
     "Open notes org file."
     (org-capture-goto-target "n"))
 
+  (phony-defun notes ("open events")
+    "Open notes org file."
+    (org-capture-goto-target "e"))
+
   (phony-defun school-projects ("school projects")
     "Goto my school projects."
     (find-file "~/org/schule/"))
@@ -1054,7 +1058,10 @@ Maybe in the future only allow one replaying to be happening at the same time, b
 
 ** TTS
 I want to incorporate Kokoro fast API into this, but currently I'm having some problems with that, so I'll just stick with SPD normal TTS, which sounds very robotic.
-
+This could also actually be done with Crisp ASR, which I have set up.
+It has both the option to do speech transcription very fast with the model I have chosen, but also the option to do text to speech. I want this just for a little bit of audible feedback for my voice commands because if I say something like "Remind me to do the dishes later". It will maybe create a task for me labeled "Do the dishes", but I won't actually know if it works, without checking manually.
+If it didn't work, it just wouldn't do anything. It'll just input it into the transcript and nothing happens. But with a little bit of an audible feedback, it would be very nice.
+This could also obviously be visual feedback, but I think a pop up somewhere, always takes your attention away from the stuff you're currently doing. And I believe that the voice commands are basically just there to keep your focus and your fingers, where they need to be, and you can stray away with your voice and tell Emacs to do stuff in the background which doesn't need to be happening in the current buffer, in the foreground.
 #+begin_src elisp
   (use-package speechd-el)
 #+end_src
