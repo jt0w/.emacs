@@ -1,4 +1,3 @@
-
 #+title: Emacs Config
 #+property: header-args :tangle yes :lexical t
 
@@ -35,6 +34,7 @@
     - [[#forge][Forge]]
   - [[#project][Project]]
   - [[#org][Org]]
+    - [[#org-ql][Org-ql]]
     - [[#custom-links][Custom Links]]
     - [[#org-roam][Org-Roam]]
     - [[#org-roam-ui][Org-Roam-Ui]]
@@ -578,7 +578,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (setq org-startup-indented t)
     (setq org-directory "~/org"
   		org-agenda-files (directory-files-recursively org-directory "\\.org\\'"))
-    (defun my/org-ogenda-files-update ()
+    (defun my/org-agenda-files-update ()
   	"Update my agenda files to all my org files"
   	(interactive)
   	(setq org-agenda-files (directory-files-recursively org-directory "\\.org\\'")))
@@ -614,6 +614,10 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
        ("e" "Event" entry (file "~/org/events.org")
         (file "~/org/templates/Event.org"))
        )))
+#+end_src
+*** Org-ql
+#+begin_src elisp
+(use-package org-ql)
 #+end_src
 *** Custom Links
 #+begin_src elisp
@@ -768,6 +772,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (use-package auctex)
   (use-package cdlatex)
 #+end_src
+
 ** Languages
 *** Spelling
 #+begin_src elisp
@@ -871,7 +876,7 @@ Idk why nix does not have a treesitter parser yet.
 
 ** Speech Recognition
 I am currently experimenting with speech recognition in Emacs. 
-I'm currently using [[https://oruk.ai/models/orukeet][Orukeet]], but in the future I may want to experiment with other models such as Cohere Transcribe (Nano). See [[https://sachachua.com/blog/2026/12/plugging-cohere-transcribe-2-nano-into-my-sachac-whisper-el-speech-recognition-setup-for-emacs/][this blog post from Sacha Chua]]
+So I was actually using Orukeet, but currently I'm using Cohere Transcribe 2.0 Nano, same as Sasha. It's really cool because it's, uh, combined with a crisp ASR. It's really fast, and also not really like intensive on my PC. Which is good because with like the vibe coded Orukeet server, it made fans span up very much, which is like not great. And I also am planning on doing like live transcription of everything I say in the future. It's kind of like what, uh, Sasha's already doing. I know I talk a lot about Sasha here, but it's just because she's like a pioneer in this space,a at least for myself.
 Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[https://sachachua.com/dotemacs][config]]
 #+begin_src elisp
   (use-package whisper
@@ -880,13 +885,14 @@ Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[h
     :custom
     (whisper-language "auto")
     (whisper-server-mode 'openai)
-    (whisper-openai-api-baseurl "http://127.0.0.1:8000/")
+    (whisper-openai-api-baseurl "http://127.0.0.1:8003/")
     (whisper-openai-api-key "not needed")
-    (whisper-openai-model "orukeet")
+    (whisper-openai-model "cohere-nano-2.0")
     (whisper-language "auto")
     (whisper-translate nil)
     (whisper-return-cursor-to-start nil))
 #+end_src
+
 
 I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
 
@@ -1143,8 +1149,8 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 #+end_src
 *** Transparency
 #+begin_src elisp
-  (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
-  (set-frame-parameter nil 'alpha-background 95) ; For current frame;
+  (add-to-list 'default-frame-alist '(alpha-background . 100)) ; For all new frames henceforth
+  (set-frame-parameter nil 'alpha-background 100) ; For current frame;
 #+end_src
 *** nerd-icons
 #+begin_src elisp
@@ -1203,7 +1209,8 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
     :ensure nil
     :custom
     (newsticker-url-list
-     '(("Sacha Chua" "https://sachachua.com/blog/feed/index.xml"))))
+     '(("Sacha Chua" "https://sachachua.com/blog/feed/index.xml")
+  	 ("Planet Emacs" "https://planet.emacslife.com/atom.xml"))))
 #+end_src
 
 ** Honorable Mentions
