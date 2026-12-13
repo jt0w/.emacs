@@ -41,7 +41,6 @@
     - [[#org-roam-ui][Org-Roam-Ui]]
     - [[#org-roam-bibtex][Org-Roam-Bibtex]]
     - [[#org-noter][Org-Noter]]
-    - [[#org-modern][Org-Modern]]
     - [[#toc-org][Toc-Org]]
     - [[#latex-stuff][Latex stuff]]
   - [[#languages][Languages]]
@@ -751,16 +750,6 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     :config
     (org-noter-enable-org-roam-integration))
 #+end_src
-*** Org-Modern
-#+begin_src elisp
-  (use-package org-modern
-    :after org
-    :custom
-    (org-modern-star 'fold)
-    
-    :config
-    (global-org-modern-mode))
-#+end_src
 *** Toc-Org
 #+begin_src elisp
   (use-package toc-org
@@ -772,8 +761,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
 #+begin_src elisp
   (use-package citeproc)
   (with-eval-after-load 'org
-    (add-hook 'org-mode 'org-latex-preview-mode)
-    (add-hook 'org-mode 'org-cdlatex-mode)
+    (add-hook 'org-mode-hook #'org-latex-preview-mode)
+    (add-hook 'org-mode-hook #'org-cdlatex-mode)
 
     (add-to-list 'org-latex-packages-alist '("AUTO" "babel" t ("pdflatex")))
     (setq org-latex-caption-above nil)
