@@ -34,6 +34,7 @@
     - [[#forge][Forge]]
   - [[#project][Project]]
   - [[#org][Org]]
+    - [[#org-babel][Org-babel]]
     - [[#org-ql][Org-ql]]
     - [[#custom-links][Custom Links]]
     - [[#org-roam][Org-Roam]]
@@ -586,7 +587,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (require 'org-faces)
     (custom-set-faces
      '(org-document-title ((t (:weight bold :height 2.0)))))
-    
+
     (add-to-list 'display-buffer-alist
         		   '("^\\*Org-Babel Error Output\\*$" . (display-buffer-no-window)))
 
@@ -615,6 +616,17 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
        ("e" "Event" entry (file "~/org/events.org")
         (file "~/org/templates/Event.org"))
        )))
+#+end_src
+*** Org-babel
+#+begin_src elisp
+  (with-eval-after-load 'org
+    (org-babel-do-load-languages
+     'org-babel-load-languages
+     '(
+  	 (shell . t)
+  	 (C . t)
+  	 ))
+    )
 #+end_src
 *** Org-ql
 #+begin_src elisp
@@ -1199,10 +1211,10 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 #+begin_src elisp
   (add-hook 'erc-mode-hook
   		  (lambda ()
-  			(setq show-trailing-whitespace nil)))
+  			(setq-local show-trailing-whitespace nil)))
   (add-hook 'erc-list-mode-hook
   		  (lambda ()
-  			(setq show-trailing-whitespace nil)))
+  			(setq-local show-trailing-whitespace nil)))
 #+end_src
 *** etherpad
 #+begin_src elisp
