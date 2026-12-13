@@ -51,7 +51,7 @@
     - [[#d2][D2]]
   - [[#writing][Writing]]
     - [[#olivetti][olivetti]]
-  - [[#direnv][Direnv]]
+  - [[#envrc][Envrc]]
   - [[#emms][emms]]
   - [[#hyperbole][Hyperbole]]
   - [[#speech-recognition][Speech Recognition]]
@@ -826,11 +826,10 @@ Idk why nix does not have a treesitter parser yet.
     :custom
     (olivetti-body-width 0.6))
 #+end_src
-** Direnv
+** Envrc
 #+begin_src elisp
-  (use-package direnv
-    :config
-    (direnv-mode))
+  (use-package envrc
+    :hook (after-init . envrc-global-mode))
 #+end_src
 ** emms
 #+begin_src elisp
