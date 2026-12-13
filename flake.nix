@@ -79,7 +79,7 @@
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = let
         hunspell = pkgs.hunspell.withDicts (dicts: with dicts; [de_DE en_GB-ise]);
-  aspell = pkgs.aspellWithDicts (dicts: [dicts.la]);
+        aspell = pkgs.aspellWithDicts (dicts: [dicts.la]);
       in ''
         wrapProgram $out/bin/emacs \
         --prefix XDG_DATA_DIRS : ${hunspell}/share \
@@ -90,6 +90,7 @@
           pkgs.d2
           pkgs.cmake
           pkgs.gnuplot
+          pkgs.sound-theme-freedesktop
           (pkgs.texliveBasic.withPackages (
             ps:
               with ps; [

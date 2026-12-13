@@ -603,6 +603,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-log-into-drawer t)
     (org-confirm-babel-evaluate nil)
     (org-pretty-entities t)
+    (org-agenda-inhibit-startup t)
     (org-todo-keywords
      '((sequence "TODO(t)" "PAUSED(p!)" "|" "DONE(d)" "CANCELED(c@)")))
     (org-capture-templates
@@ -880,6 +881,7 @@ So I was actually using Orukeet, but currently I'm using Cohere Transcribe 2.0 N
 Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[https://sachachua.com/dotemacs][config]]
 #+begin_src elisp
   (use-package whisper
+    :ensure nil ; installed via nix
     :bind
     ("C-ö" . whisper-run)
     :custom
@@ -1211,7 +1213,10 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
   (use-package tmr
     :bind
     ("C-c t" . tmr-prefix-map)
-      :config
+    :custom
+    ; NixOS caveat
+    (tmr-sound-file "/run/current-system/sw/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga")
+    :config
     (tmr-mode-line-mode))
 #+end_src
 *** newsticker
