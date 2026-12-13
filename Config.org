@@ -1210,9 +1210,8 @@ I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool
 #+begin_src elisp
   (use-package tmr
     :bind
-    ("C-c t t" . tmr)
-    ("C-c t l" . tmr-list-timers)
-    :config
+    ("C-c t" . tmr-prefix-map)
+      :config
     (tmr-mode-line-mode))
 #+end_src
 *** newsticker
