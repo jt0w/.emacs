@@ -609,7 +609,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-capture-templates
      '(
        ("t" "TODO" entry (file "~/org/tasks.org")
-        "* TODO %?")
+        "* TODO %i%?")
        ("n" "Note" entry (file "~/org/notes.org")
         "* %^{Title}\n%?")
        ("e" "Event" entry (file "~/org/events.org")
@@ -895,43 +895,45 @@ Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[h
     (whisper-return-cursor-to-start nil))
 #+end_src
 
-
 I really want to do more voice recognition because I think it's very powerful and I I believe that it is very useful for writing down notes or to do without having to really think about it. It also comes to the benefit of me learning more English and my pronunciation getting better because I'm not the best at English, I am in German. So I would really like to get better at speaking English. I can write fairly well, I believe, but speaking is a whole different topic that I am getting into at school, of course, but in my daily life, I don't think I am doing it enough.
 
 #+begin_src elisp
-  (defvar my/whisper-dir "/tmp/whisper/")
+    (defvar my/whisper-dir "/tmp/whisper/")
 
-  (if (not (f-exists? my/whisper-dir))
-      (mkdir my/whisper-dir))
+    (if (not (f-exists? my/whisper-dir))
+        (mkdir my/whisper-dir))
 
-  (defun my/whisper-auto-set-temp-file ()
-    (setq whisper--temp-file
-      	(expand-file-name
-      	 (format-time-string "%Y-%m-%d-%H-%M-%S.wav")
-      	 my/whisper-dir))
-    (with-current-buffer (get-buffer-create "*transcript*")
-      (let ((inhibit-read-only t))
-  	  (goto-char (point-max))
-        (insert (format-time-string "%Y-%m-%d-%H-%M-%S: ")))))
-
-  (defun my/whisper-transcription-delete-if-nothing-captured ()
-    (with-current-buffer (get-buffer-create "*transcript*")
-      (let ((inhibit-read-only t))
+    (defun my/whisper-auto-set-temp-file ()
+      (setq whisper--temp-file
+        	(expand-file-name
+        	 (format-time-string "%Y-%m-%d-%H-%M-%S.wav")
+        	 my/whisper-dir))
+      (with-current-buffer (get-buffer-create "*transcript*")
+        (let ((inhibit-read-only t))
     	  (goto-char (point-max))
-    	  (print (current-column))
-    	  (print (length (format-time-string "%Y-%m-%d-%H-%M-%S: ")))
-    	  (if (eq (+ (current-column) 1) (length (format-time-string "%Y-%m-%d-%H-%M-%S: ")))
-    		  (insert "\n")))))
+          (insert (format-time-string "%Y-%m-%d-%H-%M-%S: ")))))
 
-  (defun my/whisper-cleanup-advice (orig &rest args)
-    (unwind-protect
-        (apply orig args)
-      (my/whisper-transcription-delete-if-nothing-captured)))
+    ;;  Don't think that this currently works
+    (defun my/whisper-transcription-delete-if-nothing-captured ()
+      (with-current-buffer (get-buffer-create "*transcript*")
+        (let ((inhibit-read-only t))
+      	  (goto-char (point-max))
+      	  (print (current-column))
+      	  (print (length (format-time-string "%Y-%m-%d-%H-%M-%S: ")))
+      	  (if (eq (+ (current-column) 1) (length (format-time-string "%Y-%m-%d-%H-%M-%S: ")))
+      		  (insert "\n")))))
 
-  (with-eval-after-load 'whisper
-    (add-hook 'whisper-before-transcription-hook #'my/whisper-auto-set-temp-file)
-    (advice-add 'whisper--handle-transcription-output
-                :around #'my/whisper-cleanup-advice))
+    (defun my/whisper-cleanup-advice (orig &rest args)
+      (unwind-protect
+          (apply orig args)
+        (my/whisper-transcription-delete-if-nothing-captured)))
+
+    (with-eval-after-load 'whisper
+      (add-hook 'whisper-before-transcription-hook
+  			  #'my/whisper-auto-set-temp-file)
+  	
+      (advice-add 'whisper--handle-transcription-output
+                  :around #'my/whisper-cleanup-advice))
 #+end_src
 
 *** Transcription (Mode)
@@ -985,6 +987,7 @@ Maybe in the future only allow one replaying to be happening at the same time, b
   	(user-error text)))
 
 
+
   (defun my/insert (s)
     (insert s))
 
@@ -1013,6 +1016,7 @@ Maybe in the future only allow one replaying to be happening at the same time, b
 #+end_src
 
 *** Voice commmands
+In the future I want to use CrispASR for text to speech.
 #+begin_src elisp
   (phony-defun save ("save buffer")
     "Save current buffer."
@@ -1027,7 +1031,7 @@ Maybe in the future only allow one replaying to be happening at the same time, b
     (org-capture-goto-target "n"))
 
   (phony-defun notes ("open events")
-    "Open notes org file."
+    "Open events org file."
     (org-capture-goto-target "e"))
 
   (phony-defun school-projects ("school projects")
@@ -1053,17 +1057,41 @@ Maybe in the future only allow one replaying to be happening at the same time, b
     (org-capture-string nil "e")
     (whisper-run))
 
+  ; What this function should do is to create a new task in my tasks.org file.
+  ; The problem with it is that if you invoke org-capture-string directly with my default templates, it will still ask for confirmation, which I don't want.
+  ; I want this to happen in the background. So, what this should also do is, modify the org-capture-templates in place so that it has the way you finish immediately.
+  (defun my/org-capture-prog (text)
+    (let* ((org-capture-templates '(
+  								  ("z" "task from elisp" entry (file "~/org/tasks.org")
+  								   "* TODO %i%?"
+  								   :immediate-finish t)))
+  		 )
+  	(org-capture-string text "z")
+  	""))
+
   (phony-defun open-transcript ("open transcript")
     "Open *transcript* buffer"
     (transcription/open-transcript))
+
+  ; Remind me to "wash the dishes".
+  ; -> should create a new task "wash the dishes" scheduled for ?today?
+  (phony-defun remind-me ("remind me to " (text phrase))
+    "Create task with text"
+    (my/org-capture-prog text)
+    (speechd-say-text "saved task"))
+
+  (phony-defun erinnere-mich ("erinnere mich daran" (text phrase))
+    "Create task with text (german)"
+    (my/org-capture-prog text)
+    (speechd-say-text "saved task"))
 #+end_src
+
 
 ** TTS
 I want to incorporate Kokoro fast API into this, but currently I'm having some problems with that, so I'll just stick with SPD normal TTS, which sounds very robotic.
 This could also actually be done with Crisp ASR, which I have set up.
 It has both the option to do speech transcription very fast with the model I have chosen, but also the option to do text to speech. I want this just for a little bit of audible feedback for my voice commands because if I say something like "Remind me to do the dishes later". It will maybe create a task for me labeled "Do the dishes", but I won't actually know if it works, without checking manually.
 If it didn't work, it just wouldn't do anything. It'll just input it into the transcript and nothing happens. But with a little bit of an audible feedback, it would be very nice.
-This could also obviously be visual feedback, but I think a pop up somewhere, always takes your attention away from the stuff you're currently doing. And I believe that the voice commands are basically just there to keep your focus and your fingers, where they need to be, and you can stray away with your voice and tell Emacs to do stuff in the background which doesn't need to be happening in the current buffer, in the foreground.
 #+begin_src elisp
   (use-package speechd-el)
 #+end_src
