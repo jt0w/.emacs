@@ -608,6 +608,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-hide-emphasis-markers t)
     (org-tags-column 0)
     (org-use-fast-todo-selection 'expert)
+    (org-use-fast-tag-selection 't)
     (org-ellipsis " 󰌑 ")
     (org-todo-keywords
      '((sequence "TODO(t)" "PAUSED(p!)" "|" "DONE(d)" "CANCELED(c@)")))
@@ -1078,6 +1079,10 @@ In the future I want to use CrispASR for text to speech.
     "Open *transcript* buffer"
     (transcription/open-transcript))
 
+  (phony-defun open-logbook ("open logbook")
+    "Open logbook.org file"
+    (find-file (format "%s/logbook.org" org-directory)))
+
   ; Remind me to "wash the dishes".
   ; -> should create a new task "wash the dishes" scheduled for ?today?
   (phony-defun remind-me ("remind me to " (text phrase))
@@ -1188,16 +1193,17 @@ Don't know how I feel about this ...
 
 ** Ui
 *** Theme
-I currently use [[https://protesilaos.com/][Prot]]'s theme, which is really cool.
+I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really cool.
 #+begin_src  elisp
   (use-package ef-themes
     :config
     (load-theme 'ef-dream))
 #+end_src
 *** Transparency
+Currently disabled
 #+begin_src elisp
-  (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
-  (set-frame-parameter nil 'alpha-background 95) ; For current frame;
+  ;; (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
+  ;; (set-frame-parameter nil 'alpha-background 95) ; For current frame;
 #+end_src
 *** nerd-icons
 #+begin_src elisp
