@@ -603,7 +603,12 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-log-into-drawer t)
     (org-confirm-babel-evaluate nil)
     (org-pretty-entities t)
+    (org-pretty-entities-include-sub-superscripts nil)
     (org-agenda-inhibit-startup t)
+    (org-hide-emphasis-markers t)
+    (org-tags-column 0)
+    (org-use-fast-todo-selection 'expert)
+    (org-ellipsis " 󰌑 ")
     (org-todo-keywords
      '((sequence "TODO(t)" "PAUSED(p!)" "|" "DONE(d)" "CANCELED(c@)")))
     (org-capture-templates
