@@ -1,7 +1,7 @@
 #+title: Emacs Config
 #+property: header-args :tangle yes :lexical t
 
-* Table of Contents                                                 :TOC_3:
+* Table of Contents :TOC_3:
 - [[#emacs-config][Emacs Config]]
   - [[#options][Options]]
   - [[#fonts][Fonts]]
@@ -1094,8 +1094,23 @@ In the future I want to use CrispASR for text to speech.
     "Create task with text (german)"
     (my/org-capture-prog text)
     (speechd-say-text "saved task"))
-#+end_src
 
+  (phony-defun current ("current task")
+    "Goto currently clocked in task"
+    (org-clock-goto))
+
+  (phony-defun clock-in ("start task")
+    "Clock into org task at pointer"
+    (org-clock-in))
+
+  (phony-defun clock-in ("stop task")
+    "Clock out of current org task"
+    (org-clock-out))
+
+  (phony-defun clock-in ("last task")
+    "Clock into last org task"
+    (org-clock-in-last))
+#+end_src
 
 ** TTS
 I want to incorporate Kokoro fast API into this, but currently I'm having some problems with that, so I'll just stick with SPD normal TTS, which sounds very robotic.
