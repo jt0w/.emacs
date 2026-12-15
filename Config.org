@@ -620,6 +620,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
         "* %^{Title}\n%?")
        ("e" "Event" entry (file "~/org/events.org")
         (file "~/org/templates/Event.org"))
+       ("m" "Email" entry (file "~/org/inbox.org")
+        (file "~/org/templates/email.org"))
        )))
 #+end_src
 *** Org-babel
