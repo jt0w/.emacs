@@ -31,6 +31,7 @@
     - [[#yasnippets][Yasnippets]]
   - [[#git][Git]]
     - [[#magit][Magit]]
+    - [[#diff-hl][diff-hl]]
     - [[#forge][Forge]]
   - [[#project][Project]]
   - [[#org][Org]]
@@ -121,7 +122,8 @@ I want to factor out all of these options into their own source blocks at some t
     :bind
     ("<escape>" . keyboard-escape-quit)
     ("C-x C" . compile)
-    ("C-x c" . recompile))
+    ("C-x c" . recompile)
+    ("C-x C-b" . ibuffer))
 #+end_src
 
 ** Fonts
@@ -555,6 +557,15 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (with-eval-after-load 'transient
     (define-key transient-map (kbd "<escape>") 'transient-quit-one))
 #+end_srC
+*** diff-hl
+#+begin_src elisp
+  (use-package diff-hl
+    :hook (dired-mode . diff-hl-dired-mode)
+    :config
+    (global-diff-hl-mode)
+    (diff-hl-flydiff-mode)
+    (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
+#+end_src
 *** Forge
 #+begin_src elisp
   (use-package forge
@@ -596,7 +607,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     ("C-c f" . org-capture-goto-target)
     :custom
     (org-display-custom-times t)
-    (org-timestamp-custom-formats '("%d.%m.%Y" . "%d.%m.%Y %H:%M"))
+    (org-timestamp-custom-formats '("%a %d.%m.%Y" . "%a %d.%m.%Y %H:%M"))
     (org-M-RET-may-split-line nil)
     (org-insert-heading-respect-content t)
     (org-log-done 'time)
@@ -604,14 +615,18 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-confirm-babel-evaluate nil)
     (org-pretty-entities t)
     (org-pretty-entities-include-sub-superscripts nil)
-    (org-agenda-inhibit-startup t)
     (org-hide-emphasis-markers t)
     (org-tags-column 0)
     (org-use-fast-todo-selection 'expert)
     (org-use-fast-tag-selection 't)
     (org-ellipsis " 󰌑 ")
     (org-todo-keywords
-     '((sequence "TODO(t)" "PAUSED(p!)" "|" "DONE(d)" "CANCELED(c@)")))
+     '((sequence
+  	  "TODO(t)"
+  	  "PAUSED(p!)"
+  	  "READ(r)"
+  	  "RESPOND(R)"
+  	  "|" "DONE(d!)" "CANCELED(c@)")))
     (org-capture-templates
      '(
        ("t" "TODO" entry (file "~/org/tasks.org")
@@ -620,8 +635,19 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
         "* %^{Title}\n%?")
        ("e" "Event" entry (file "~/org/events.org")
         (file "~/org/templates/Event.org"))
-       ("m" "Email" entry (file "~/org/inbox.org")
-        (file "~/org/templates/email.org"))
+  	 ("r" "Read" entry (file "~/org/inbox.org")
+  	  "* READ %?")
+  	 ("m" "Emails")
+       ("ms" "Email Note" entry (file "~/org/inbox.org")
+  	  (file "~/org/templates/email-note.org"))
+       ("mr" "Email Read" entry (file "~/org/inbox.org")
+  	  (file "~/org/templates/email-read.org")
+  	  :immediate-finish t)
+       ("mR" "Email Respond" entry (file "~/org/inbox.org")
+  	  (file "~/org/templates/email-respond.org")
+  	  :immediate-finish t)
+       ("mt" "Email todo" entry (file "~/org/inbox.org")
+  	  (file "~/org/templates/email-todo.org"))
        )))
 #+end_src
 *** Org-babel
