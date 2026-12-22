@@ -60,6 +60,7 @@
     - [[#voice-commmands][Voice commmands]]
   - [[#tts][TTS]]
   - [[#mail][Mail]]
+    - [[#mu4e][mu4e]]
     - [[#org-msg][org-msg]]
   - [[#pipewire][Pipewire]]
   - [[#ui][Ui]]
@@ -1150,6 +1151,7 @@ If it didn't work, it just wouldn't do anything. It'll just input it into the tr
 #+end_src
 
 ** Mail
+*** mu4e
 #+begin_src elisp
   (use-package mu4e
     :bind

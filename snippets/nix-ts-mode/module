@@ -1,0 +1,17 @@
+# -*- mode: snippet -*-
+# name: Default Nix module
+# key: module
+# --
+{pkgs,config,lib,...}:let
+  cfg = config.userConf.$1;
+in{
+  options = {
+	userConf.$1 = {
+	  enable = lib.mkEnableOption "Whether to enable $1";
+	};
+  };
+
+  config = lib.mkIf cfg.enable {
+	$0
+  };
+}
