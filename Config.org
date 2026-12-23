@@ -17,6 +17,7 @@
   - [[#miniedit][Miniedit]]
   - [[#multiple-cursors][Multiple Cursors]]
   - [[#perspective][Perspective]]
+  - [[#mpv][mpv]]
   - [[#completion][Completion]]
     - [[#marginalia][Marginalia]]
     - [[#vertico][Vertico]]
@@ -44,6 +45,7 @@
     - [[#org-noter][Org-Noter]]
     - [[#toc-org][Toc-Org]]
     - [[#latex-stuff][Latex stuff]]
+  - [[#prettify-symbols][Prettify Symbols]]
   - [[#languages][Languages]]
     - [[#spelling][Spelling]]
     - [[#nix][Nix]]
@@ -73,7 +75,8 @@
     - [[#erc][erc]]
     - [[#etherpad][etherpad]]
     - [[#tmr][tmr]]
-    - [[#newsticker][newsticker]]
+    - [[#mastodon][Mastodon]]
+    - [[#elfeed][elfeed]]
   - [[#honorable-mentions][Honorable Mentions]]
 
 * Emacs Config
@@ -103,6 +106,7 @@ I want to factor out all of these options into their own source blocks at some t
     (read-extended-command-predicate
      #'command-completion-default-include-p)
     :config
+    (setq epg-pinentry-mode 'loopback)
     (setq-default
      indents-tab-mode nil
      tab-width 4
@@ -159,7 +163,7 @@ I want to factor out all of these options into their own source blocks at some t
   				
   				mode-line-format-right-align
   				"  "
-  				(:eval (propertize mode-name 'face 'font-lock-constant-face))
+  				(:eval (propertize (format-mode-line mode-name)  'face 'font-lock-constant-face))
   				"  "
   				mode-line-misc-info
   				mode-line-end-spaces
@@ -218,14 +222,6 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     :config
     (which-key-posframe-mode))
 
-  (use-package move-text
-    :bind
-    ("M-p" . move-text-up)
-    ("M-n" . move-text-down))
-
-  (use-package beacon
-    :config
-    (beacon-mode))
 #+end_src
 ** Dired
 #+begin_src elisp
@@ -286,6 +282,10 @@ It's fine for now because I can always just type it in.
     (persp-mode-prefix-key (kbd "C-c p"))
     :init
     (persp-mode))
+#+end_src
+** mpv
+#+begin_src elisp
+(use-package mpv)
 #+end_src
 ** Completion
 *** Marginalia
@@ -627,6 +627,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   	  "PAUSED(p!)"
   	  "READ(r)"
   	  "RESPOND(R)"
+  	  "SOMEDAY(s)"
+  	  "NEXT(n)"
   	  "|" "DONE(d!)" "CANCELED(c@)")))
     (org-capture-templates
      '(
@@ -810,6 +812,22 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (use-package cdlatex)
 #+end_src
 
+** Prettify Symbols
+#+begin_src elisp
+  (defun my/org-replace-icons ()
+    (interactive)
+      (setq prettify-symbols-alist
+  		'(
+  		  ("TODO" . "☐")
+  		  ("DONE" . "☑")
+  		  ("CANCELED" . "☒")
+  		  ("SOMEDAY" . "📅")
+  		    		  ))
+  	(prettify-symbols-mode 1))
+
+  (add-hook 'org-mode-hook #'my/org-replace-icons)
+  (add-hook 'org-agenda-finalize-hook #'my/org-replace-icons)
+#+end_src
 ** Languages
 *** Spelling
 #+begin_src elisp
@@ -1246,8 +1264,8 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
 *** Transparency
 Currently disabled
 #+begin_src elisp
-  ;; (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
-  ;; (set-frame-parameter nil 'alpha-background 95) ; For current frame;
+  (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
+  (set-frame-parameter nil 'alpha-background 95) ; For current frame;
 #+end_src
 *** nerd-icons
 #+begin_src elisp
@@ -1302,15 +1320,30 @@ Currently disabled
     :config
     (tmr-mode-line-mode))
 #+end_src
-*** newsticker
+
+*** Mastodon
 #+begin_src elisp
-  (use-package newsticker
-    :ensure nil
-    :custom
-    (newsticker-url-list
-     '(("Sacha Chua" "https://sachachua.com/blog/feed/index.xml")
-  	 ("Planet Emacs" "https://planet.emacslife.com/atom.xml"))))
+  (use-package mastodon
+    :config
+    (setq mastodon-instance-url "https://mastodon.social"
+          mastodon-active-user "pantofel"
+  		mastodon-auth-use-auth-source nil))
 #+end_src
+
+#+RESULTS:
+
+*** elfeed
+#+begin_src elisp
+  (use-package elfeed
+    :bind
+    ("C-x M" . elfeed)
+    :custom
+    (elfeed-feeds
+     '("https://sachachua.com/blog/feed/index.xml"
+  	 "https://planet.emacslife.com/atom.xml")))
+#+end_src
+
+**** TODO https://github.com/remyhonig/elfeed-ogr
 
 ** Honorable Mentions
 Some config stolen from here: https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
@@ -1321,5 +1354,5 @@ Just like all of us, right? 😉
 
 
 # Local Variables:
-# jinx-local-words: "Magit erc newsticker"
+# jinx-local-words: "Magit erc etherpad newsticker"
 # End:
