@@ -1169,6 +1169,7 @@ If it didn't work, it just wouldn't do anything. It'll just input it into the tr
 
 ** Mail
 *** mu4e
+It's not bootstrapped currently, so if you want to Do this on another machine, you would have to run mu init and mu index yourself.
 #+begin_src elisp
   (use-package mu4e
     :bind
