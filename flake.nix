@@ -61,7 +61,7 @@
             owner = "sachac";
             repo = "whisper.el";
             rev = "5e6c4886bdff0f483516ff99684e71689216b596";
-            hash = "sha256-LUgzdRNZZJ3p9mKVpaV0xuscotTCFEe503pFpj2sfsg=";
+            hash = "sha256-0TR/T2EfdjfvpaKWb1y2JC+vtcFYYYIKW414Qz0oteY=";
           };
           recipe = pkgs.writeText "recipe" ''
             (whisper :repo "natrys/whisper.el" :fetcher github)
