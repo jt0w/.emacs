@@ -625,8 +625,6 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
      '((sequence
   	  "TODO(t)"
   	  "PAUSED(p!)"
-  	  "READ(r)"
-  	  "RESPOND(R)"
   	  "SOMEDAY(s)"
   	  "NEXT(n)"
   	  "|" "DONE(d!)" "CANCELED(c@)")))
@@ -1357,3 +1355,5 @@ Just like all of us, right? 😉
 # Local Variables:
 # jinx-local-words: "Magit erc etherpad newsticker"
 # End:
+
+
