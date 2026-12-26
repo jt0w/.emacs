@@ -10,7 +10,7 @@
   - [[#undo][Undo]]
   - [[#lsp][LSP]]
   - [[#sitting-the-tree][Sitting the tree]]
-  - [[#utility-plugins][Utility Plugins]]
+  - [[#which-key][Which key]]
   - [[#dired][Dired]]
   - [[#vterm][Vterm]]
   - [[#paraedit][paraedit]]
@@ -71,6 +71,7 @@
     - [[#nerd-icons][nerd-icons]]
     - [[#ansi-sequences-in-comp-mode][ANSI sequences in comp-mode]]
   - [[#misc][Misc]]
+    - [[#pixel-scroll][Pixel Scroll]]
     - [[#pdf-tools][PDF-tools]]
     - [[#erc][erc]]
     - [[#etherpad][etherpad]]
@@ -93,6 +94,7 @@ I want to factor out all of these options into their own source blocks at some t
   		show-trailing-whitespace t
   		custom-safe-themes t
   		use-short-answers t
+  		frame-resize-pixelwise t
   		)
     :custom
     (calendar-date-style 'european)
@@ -111,6 +113,7 @@ I want to factor out all of these options into their own source blocks at some t
      indents-tab-mode nil
      tab-width 4
      cursor-in-non-selected-windows nil
+     cursor-type '(bar . 3)
      )
     (tool-bar-mode 0)
     (menu-bar-mode 0)
@@ -210,7 +213,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     (treesit-auto-add-to-auto-mode-alist 'all)
     (global-treesit-auto-mode))
 #+end_src
-** Utility Plugins
+** Which key
 #+begin_src elisp
   (use-package which-key
     :ensure nil
@@ -221,7 +224,6 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
   (use-package which-key-posframe
     :config
     (which-key-posframe-mode))
-
 #+end_src
 ** Dired
 #+begin_src elisp
@@ -594,6 +596,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   	"Update my agenda files to all my org files"
   	(interactive)
   	(setq org-agenda-files (directory-files-recursively org-directory "\\.org\\'")))
+
     :config
     (require 'org-faces)
     (custom-set-faces
@@ -606,6 +609,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     ("C-c a" . org-agenda)
     ("C-c c" . org-capture)
     ("C-c f" . org-capture-goto-target)
+    ("C-c l" . org-store-link)
     :custom
     (org-display-custom-times t)
     (org-timestamp-custom-formats '("%a %d.%m.%Y" . "%a %d.%m.%Y %H:%M"))
@@ -621,6 +625,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-use-fast-todo-selection 'expert)
     (org-use-fast-tag-selection 't)
     (org-ellipsis " 󰌑 ")
+    (org-refile-targets '((nil :maxlevel . 3)
+  						(org-agenda-files :maxlevel . 3)))
     (org-todo-keywords
      '((sequence
   	  "TODO(t)"
@@ -637,7 +643,9 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
        ("e" "Event" entry (file "~/org/events.org")
         (file "~/org/templates/Event.org"))
   	 ("r" "Read" entry (file "~/org/inbox.org")
-  	  "* READ %?")
+  	  "* TODO %? :read:")
+  	 ("w" "Watch" entry (file "~/org/inbox.org")
+  	  "* TODO %? :watch:")
   	 ("m" "Emails")
        ("ms" "Email Note" entry (file "~/org/inbox.org")
   	  (file "~/org/templates/email-note.org"))
@@ -669,7 +677,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
 *** Custom Links
 #+begin_src elisp
   (defun my/org-video-follow (link)
-    (start-process "mpv" nil "mpv" (expand-file-name link)))
+    (mpv-play (expand-file-name link)))
 
   (with-eval-after-load 'org
     (org-link-set-parameters "video" :follow #'my/org-video-follow))
@@ -1285,6 +1293,14 @@ Currently disabled
     :hook (compilation-filter . ansi-color-compilation-filter))
 #+end_src
 ** Misc
+*** Pixel Scroll
+#+begin_src elisp
+  (use-package pixel-scroll
+  :ensure nil ; built-in
+  :config
+  (pixel-scroll-mode)
+  )
+#+end_src
 *** PDF-tools
 #+begin_src elisp
   (use-package pdf-tools
@@ -1355,5 +1371,3 @@ Just like all of us, right? 😉
 # Local Variables:
 # jinx-local-words: "Magit erc etherpad newsticker"
 # End:
-
-
