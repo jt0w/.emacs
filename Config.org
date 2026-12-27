@@ -1345,8 +1345,6 @@ Currently disabled
   		mastodon-auth-use-auth-source nil))
 #+end_src
 
-#+RESULTS:
-
 *** elfeed
 #+begin_src elisp
   (use-package elfeed
