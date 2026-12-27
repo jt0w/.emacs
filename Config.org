@@ -130,8 +130,7 @@ I want to factor out all of these options into their own source blocks at some t
     :bind
     ("<escape>" . keyboard-escape-quit)
     ("C-x C" . compile)
-    ("C-x c" . recompile)
-    ("C-x C-b" . ibuffer))
+    ("C-x c" . recompile))
 #+end_src
 
 ** Fonts
@@ -277,7 +276,7 @@ It's fine for now because I can always just type it in.
 #+begin_src elisp
   (use-package perspective
     :bind
-    ("C-x C-b" . persp-list-buffers)
+    ("C-x C-b" . persp-ibuffer)
     ("C-x b" . persp-switch-to-buffer*)
     ("C-x k" . persp-kill-buffer*)
     :custom
