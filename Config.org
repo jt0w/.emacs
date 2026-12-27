@@ -896,7 +896,7 @@ Idk why nix does not have a treesitter parser yet.
     (setq emms-player-mpd-server-name "localhost")
     (setq emms-player-mpd-server-port "6600") ; one six away from the devil
     (setq emms-source-file-default-directory "~/HDD/music/")
-    (add-to-list 'emms-info-functions 'emms-info-mpd)
+    (add-to-list 'emms-player-list 'emms-player-mpd)
     (defun my-emms-track-description (track)
       "Short description: Artist - Title, or file name without directory."
       (let ((artist (emms-track-get track 'info-artist))
@@ -907,7 +907,6 @@ Idk why nix does not have a treesitter parser yet.
 
     (setq emms-track-description-function #'my-emms-track-description)
     (emms-player-mpd-connect)
-
     :bind
     ("s-m p" . emms)
     ("s-m b" . emms-smart-browse)
