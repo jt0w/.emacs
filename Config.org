@@ -1,87 +1,7 @@
 #+title: Emacs Config
 #+property: header-args :tangle yes :lexical t
 
-* Table of Contents :TOC_3:
-- [[#emacs-config][Emacs Config]]
-  - [[#options][Options]]
-  - [[#fonts][Fonts]]
-  - [[#mode-line][Mode line]]
-  - [[#reversible-c-x-1][Reversible ~C-x 1~]]
-  - [[#undo][Undo]]
-  - [[#lsp][LSP]]
-  - [[#sitting-the-tree][Sitting the tree]]
-  - [[#which-key][Which key]]
-  - [[#dired][Dired]]
-  - [[#vterm][Vterm]]
-  - [[#paraedit][paraedit]]
-  - [[#miniedit][Miniedit]]
-  - [[#multiple-cursors][Multiple Cursors]]
-  - [[#perspective][Perspective]]
-  - [[#mpv][mpv]]
-  - [[#completion][Completion]]
-    - [[#marginalia][Marginalia]]
-    - [[#vertico][Vertico]]
-    - [[#swiper][Swiper]]
-    - [[#avy][Avy]]
-    - [[#consult][Consult]]
-    - [[#embark][Embark]]
-    - [[#completion-preview][Completion Preview]]
-    - [[#minibuffer][Minibuffer]]
-    - [[#cape][Cape]]
-    - [[#orderless][Orderless]]
-    - [[#yasnippets][Yasnippets]]
-  - [[#git][Git]]
-    - [[#magit][Magit]]
-    - [[#diff-hl][diff-hl]]
-  - [[#project][Project]]
-  - [[#org][Org]]
-    - [[#org-babel][Org-babel]]
-    - [[#org-ql][Org-ql]]
-    - [[#custom-links][Custom Links]]
-    - [[#org-roam][Org-Roam]]
-    - [[#org-roam-ui][Org-Roam-Ui]]
-    - [[#org-roam-bibtex][Org-Roam-Bibtex]]
-    - [[#org-noter][Org-Noter]]
-    - [[#toc-org][Toc-Org]]
-    - [[#latex-stuff][Latex stuff]]
-  - [[#prettify-symbols][Prettify Symbols]]
-  - [[#languages][Languages]]
-    - [[#spelling][Spelling]]
-    - [[#nix][Nix]]
-    - [[#typst][Typst]]
-    - [[#d2][D2]]
-  - [[#writing][Writing]]
-    - [[#olivetti][olivetti]]
-  - [[#envrc][Envrc]]
-  - [[#emms][emms]]
-  - [[#hyperbole][Hyperbole]]
-  - [[#speech-recognition][Speech Recognition]]
-    - [[#transcription-mode][Transcription (Mode)]]
-    - [[#phony][Phony]]
-    - [[#voice-commmands][Voice commmands]]
-  - [[#tts][TTS]]
-  - [[#mail][Mail]]
-    - [[#mu4e][mu4e]]
-    - [[#org-msg][org-msg]]
-  - [[#pipewire][Pipewire]]
-  - [[#ui][Ui]]
-    - [[#theme][Theme]]
-    - [[#transparency][Transparency]]
-    - [[#nerd-icons][nerd-icons]]
-    - [[#ansi-sequences-in-comp-mode][ANSI sequences in comp-mode]]
-  - [[#misc][Misc]]
-    - [[#pixel-scroll][Pixel Scroll]]
-    - [[#pdf-tools][PDF-tools]]
-    - [[#erc][erc]]
-    - [[#etherpad][etherpad]]
-    - [[#tmr][tmr]]
-    - [[#mastodon][Mastodon]]
-    - [[#elfeed][elfeed]]
-  - [[#honorable-mentions][Honorable Mentions]]
-
-* Emacs Config
-This is my very chaotic Emacs configuration. There is no guarantee this will work for anybody but myself. And even that isn't guaranteed all the time. Feel free to copy or steal some of  stuff. I myself have done so many times from other people, so I don't see a problem with that.
-** Options
+* Options
 I want to factor out all of these options into their own source blocks at some time because this is just a mess and nobody knows what does what.
 #+begin_src elisp
   (use-package emacs
@@ -131,7 +51,7 @@ I want to factor out all of these options into their own source blocks at some t
     ("C-x c" . recompile))
 #+end_src
 
-** Fonts
+* Fonts
 #+begin_src elisp
   (set-frame-font "Iosevka Jt0w 14")
   (add-to-list 'default-frame-alist '(font . "Iosevka Jt0w 14"))
@@ -145,7 +65,7 @@ I want to factor out all of these options into their own source blocks at some t
   (add-hook 'after-make-frame-functions #'my/setup-nerd-fonts)
 #+end_src
 
-** Mode line
+* Mode line
 #+begin_src elisp
   (setq-default mode-line-format
   			  '(" "
@@ -169,7 +89,7 @@ I want to factor out all of these options into their own source blocks at some t
   				mode-line-end-spaces
   				))
 #+end_src
-** Reversible ~C-x 1~
+* Reversible ~C-x 1~
 This is a really handy rebind. When now pressing ~C-x 1~ once, it does the normal behaviour but if I do
 it a second time it actually reverts to the frame configuration I had before. 
 https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
@@ -186,7 +106,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 
   (global-set-key (kbd "C-x 1") #'toggle-delete-other-windows)
 #+end_src
-** Undo
+* Undo
 #+begin_src elisp
   (use-package undo-fu
     :commands (undo-fu-only-undo)
@@ -195,13 +115,13 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
   (use-package undo-fu-session
     :init (undo-fu-session-global-mode))
 #+end_src
-** LSP
+* LSP
 #+begin_src elisp
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
                  '(java-ts-mode . ("jdtls"))))
 #+end_src
-** Sitting the tree
+* Sitting the tree
 #+begin_src elisp
   (use-package treesit-auto
     :custom
@@ -210,7 +130,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     (treesit-auto-add-to-auto-mode-alist 'all)
     (global-treesit-auto-mode))
 #+end_src
-** Which key
+* Which key
 #+begin_src elisp
   (use-package which-key
     :ensure nil
@@ -222,7 +142,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     :config
     (which-key-posframe-mode))
 #+end_src
-** Dired
+* Dired
 #+begin_src elisp
   (use-package dired
     :ensure nil
@@ -238,7 +158,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     :hook
     (dired-mode . nerd-icons-dired-mode))
 #+end_src
-** Vterm
+* Vterm
 #+begin_src elisp
   (use-package vterm
     :hook (vterm-mode . (lambda () (display-line-numbers-mode -1)))
@@ -247,18 +167,18 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     )
   (use-package multi-vterm)
 #+end_src
-** paraedit
+* paraedit
 #+begin_src elisp
   (use-package paredit
     :hook (emacs-lisp-mode . paredit-mode))
 #+end_src
-** Miniedit
+* Miniedit
 #+begin_src elisp
   (use-package miniedit
     :commands minibuffer-edit
     :init (miniedit-install))
 #+end_src
-** Multiple Cursors
+* Multiple Cursors
 #+begin_src elisp
   (use-package multiple-cursors
     :bind
@@ -267,7 +187,7 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
     ("C-M-<" . mc/mark-previous-like-this)
     ("C-c C-<" . mc/mark-all-like-this))
 #+end_src
-** Perspective
+* Perspective
 With this and my transcription using Whisper.
 It doesn't show the =*transcription*= buffer with ~persp-switch-to-buffer*~.
 It's fine for now because I can always just type it in.
@@ -282,18 +202,18 @@ It's fine for now because I can always just type it in.
     :init
     (persp-mode))
 #+end_src
-** mpv
+* mpv
 #+begin_src elisp
 (use-package mpv)
 #+end_src
-** Completion
-*** Marginalia
+* Completion
+** Marginalia
 #+begin_src elisp
   (use-package marginalia
     :config
     (marginalia-mode))
 #+end_src
-*** Vertico
+** Vertico
 #+begin_src elisp
   (use-package vertico
     :init
@@ -302,25 +222,25 @@ It's fine for now because I can always just type it in.
     :config
     (vertico-mode))
 #+end_src
-**** Vertico posframe
+*** Vertico posframe
 #+begin_src elisp
   (use-package vertico-posframe
     :config
     (vertico-posframe-mode 1))
 #+end_src
-*** Swiper
+** Swiper
 #+begin_src elisp
   (use-package swiper
     :bind
     ("C-s" . swiper-isearch))
 #+end_src
-*** Avy
+** Avy
 #+begin_src elisp
   (use-package avy
     :bind
     ("C-ä" . avy-goto-char-timer))
 #+end_src
-*** Consult
+** Consult
 #+begin_src elisp
   ;; Example configuration for Consult
   (use-package consult
@@ -421,7 +341,7 @@ It's fine for now because I can always just type it in.
     ;; (keymap-set consult-narrow-map (concat consult-narrow-key " ?") #'consult-narrow-help)
     )
 #+end_src
-*** Embark
+** Embark
 #+begin_src elisp
   (use-package embark
     :bind
@@ -456,11 +376,11 @@ It's fine for now because I can always just type it in.
   		  embark-highlight-indicator
   		  embark-isearch-highlight-indicator)))
 #+end_src
-**** Embark-Consult integration
+*** Embark-Consult integration
 #+begin_src elisp
 (use-package embark-consult)
 #+end_src
-*** Completion Preview
+** Completion Preview
 #+begin_src elisp
   (use-package completion-preview
     :ensure nil
@@ -480,7 +400,7 @@ It's fine for now because I can always just type it in.
       (add-to-list 'completion-preview-commands #'org-self-insert-command))
     (global-completion-preview-mode 1))
 #+END_src
-*** Minibuffer
+** Minibuffer
 #+begin_src elisp
   (use-package minibuffer
     :ensure nil
@@ -498,7 +418,7 @@ It's fine for now because I can always just type it in.
     (setq minibuffer-visible-completions t)
     (setq completion-eager-update t))
 #+end_src
-*** Cape
+** Cape
 #+begin_src elisp
   (use-package cape
     :config
@@ -525,15 +445,15 @@ It's fine for now because I can always just type it in.
 
     (add-hook 'text-mode-hook #'prot/cape-text-setup))
 #+end_src
-*** Orderless
+** Orderless
 #+begin_src elisp
   (use-package orderless
     :init
     (setq completion-styles '(orderless basic))
     (setq completion-category-overrides '((file (styles basic partial-completion)))))
 #+end_src
-*** Yasnippets
-This sometimes conflicts with the completion I set up [[#completion-preview][above]], because the tab key is now used for movable actions. In the future I would like to sort this out, so that your snippets always has priority over default completion, but currently I don't know how to do that, so I will be looking into that.
+** Yasnippets
+This sometimes conflicts with the completion I set up [[*Completion Preview][above]], because the tab key is now used for movable actions. In the future I would like to sort this out, so that your snippets always has priority over default completion, but currently I don't know how to do that, so I will be looking into that.
 #+begin_src elisp
   (use-package yasnippet
     :init
@@ -542,8 +462,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (yas-global-mode 1)
     )
 #+end_src
-** Git
-*** Magit
+* Git
+** Magit
 #+begin_src elisp
   (use-package magit
     :config
@@ -557,7 +477,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (with-eval-after-load 'transient
     (define-key transient-map (kbd "<escape>") 'transient-quit-one))
 #+end_srC
-*** diff-hl
+** diff-hl
 #+begin_src elisp
   (use-package diff-hl
     :hook (dired-mode . diff-hl-dired-mode)
@@ -566,13 +486,13 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (diff-hl-flydiff-mode)
     (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
 #+end_src
-** Project
+* Project
 #+begin_src elisp
   (use-package project
     :ensure nil)
 #+end_src
 
-** Org
+* Org
 #+begin_src elisp
   (use-package org
     :ensure nil
@@ -647,7 +567,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   	  (file "~/org/templates/email-todo.org"))
        )))
 #+end_src
-*** Org-babel
+** Org-babel
 #+begin_src elisp
   (with-eval-after-load 'org
     (org-babel-do-load-languages
@@ -658,11 +578,11 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   	 ))
     )
 #+end_src
-*** Org-ql
+** Org-ql
 #+begin_src elisp
 (use-package org-ql)
 #+end_src
-*** Custom Links
+** Custom Links
 #+begin_src elisp
   (defun my/org-video-follow (link)
     (mpv-play (expand-file-name link)))
@@ -678,7 +598,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   						   :export #'my/org-video-export))
 #+end_src
 
-*** Org-Roam
+** Org-Roam
 #+begin_src elisp
   (use-package org-roam
     :custom
@@ -729,7 +649,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (org-roam-db-autosync-mode)
     (org-roam-setup))
 #+end_src
-*** Org-Roam-Ui
+** Org-Roam-Ui
 #+begin_src elisp
   (use-package org-roam-ui
     :after org-roam
@@ -741,7 +661,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     :bind
     ("C-c n u" . org-roam-ui-open))
 #+end_src
-*** Org-Roam-Bibtex
+** Org-Roam-Bibtex
 #+begin_src elisp
   (defun my/open-paper-pdf ()
     "Opens the pdf of a paper corresponding to the current org-roam node"
@@ -770,7 +690,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (require 'oc-basic))
   (org-roam-bibtex-mode)
 #+end_src
-*** Org-Noter
+** Org-Noter
 #+begin_src elisp
   (defun my/org-noter-from-roam ()
     (interactive)
@@ -788,14 +708,14 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     :config
     (org-noter-enable-org-roam-integration))
 #+end_src
-*** Toc-Org
+** Toc-Org
 #+begin_src elisp
   (use-package toc-org
     :after org
     :hook ((org-mode . toc-org-mode)
   		 (markdown-mode . toc-org-mode)))
 #+end_src
-*** Latex stuff
+** Latex stuff
 #+begin_src elisp
   (use-package citeproc)
   (with-eval-after-load 'org
@@ -813,7 +733,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (use-package cdlatex)
 #+end_src
 
-** Prettify Symbols
+* Prettify Symbols
 #+begin_src elisp
   (defun my/org-replace-icons ()
     (interactive)
@@ -830,8 +750,8 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (add-hook 'org-mode-hook #'my/org-replace-icons)
   (add-hook 'org-agenda-finalize-hook #'my/org-replace-icons)
 #+end_src
-** Languages
-*** Spelling
+* Languages
+** Spelling
 #+begin_src elisp
   (use-package jinx
     :hook (emacs-startup . global-jinx-mode)
@@ -840,13 +760,13 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     :config
     (setq jinx-languages "de_DE en_GB la"))
 #+end_src
-*** Nix
+** Nix
 Idk why nix does not have a treesitter parser yet.
 #+begin_src elisp
   (use-package nix-ts-mode
     :mode "\\.nix\\'")
 #+end_src
-*** Typst
+** Typst
 #+begin_src elisp
   (use-package typst-ts-mode
     :mode "\\.typ\\'")
@@ -855,27 +775,27 @@ Idk why nix does not have a treesitter parser yet.
     :custom
     (typst-preview-invert-colors "never"))
 #+end_src
-*** D2
+** D2
 #+begin_src elisp
   (use-package d2-mode
     :mode "\\.d2\\'"
     :custom
     (d2-flags (list "--layout" "elk" "--theme" "200" "--sketch")))
 #+end_src
-** Writing
-*** olivetti
+* Writing
+** olivetti
 #+begin_src elisp
   (use-package olivetti
     :hook (olivetti-mode . (lambda () (display-line-numbers-mode -1)))
     :custom
     (olivetti-body-width 0.6))
 #+end_src
-** Envrc
+* Envrc
 #+begin_src elisp
   (use-package envrc
     :hook (after-init . envrc-global-mode))
 #+end_src
-** emms
+* emms
 #+begin_src elisp
   (use-package emms
     :ensure t
@@ -915,7 +835,7 @@ Idk why nix does not have a treesitter parser yet.
 #+end_src
 
 
-** Hyperbole
+* Hyperbole
 #+begin_src elisp
   (use-package hyperbole
     :bind
@@ -928,7 +848,7 @@ Idk why nix does not have a treesitter parser yet.
     (hyperbole-mode))
 #+end_src
 
-** Speech Recognition
+* Speech Recognition
 I am currently experimenting with speech recognition in Emacs. 
 So I was actually using Orukeet, but currently I'm using Cohere Transcribe 2.0 Nano, same as Sasha. It's really cool because it's, uh, combined with a crisp ASR. It's really fast, and also not really like intensive on my PC. Which is good because with like the vibe coded Orukeet server, it made fans span up very much, which is like not great. And I also am planning on doing like live transcription of everything I say in the future. It's kind of like what, uh, Sasha's already doing. I know I talk a lot about Sasha here, but it's just because she's like a pioneer in this space,a at least for myself.
 Inspiration for this is again [[https://sachachua.com/][Sacha Chua]] and her [[https://sachachua.com/dotemacs][config]]
@@ -989,7 +909,7 @@ I really want to do more voice recognition because I think it's very powerful an
                   :around #'my/whisper-cleanup-advice))
 #+end_src
 
-*** Transcription (Mode)
+** Transcription (Mode)
 Maybe in the future only allow one replaying to be happening at the same time, but too lazy for that right now.
 #+begin_src elisp
   (defvar-keymap transcription-mode-map
@@ -1017,7 +937,7 @@ Maybe in the future only allow one replaying to be happening at the same time, b
 
 #+end_src
 
-*** Phony
+** Phony
 
 #+begin_src elisp
   (defun sacha-phony-sanitize-literal (s)
@@ -1068,7 +988,7 @@ Maybe in the future only allow one replaying to be happening at the same time, b
     		))
 #+end_src
 
-*** Voice commmands
+** Voice commmands
 In the future I want to use CrispASR for text to speech.
 #+begin_src elisp
   (phony-defun save ("save buffer")
@@ -1159,7 +1079,7 @@ In the future I want to use CrispASR for text to speech.
     (org-clock-in-last))
 #+end_src
 
-** TTS
+* TTS
 I want to incorporate Kokoro fast API into this, but currently I'm having some problems with that, so I'll just stick with SPD normal TTS, which sounds very robotic.
 This could also actually be done with Crisp ASR, which I have set up.
 It has both the option to do speech transcription very fast with the model I have chosen, but also the option to do text to speech. I want this just for a little bit of audible feedback for my voice commands because if I say something like "Remind me to do the dishes later". It will maybe create a task for me labeled "Do the dishes", but I won't actually know if it works, without checking manually.
@@ -1168,8 +1088,8 @@ If it didn't work, it just wouldn't do anything. It'll just input it into the tr
   (use-package speechd-el)
 #+end_src
 
-** Mail
-*** mu4e
+* Mail
+** mu4e
 It's not bootstrapped currently, so if you want to Do this on another machine, you would have to run mu init and mu index yourself.
 #+begin_src elisp
   (use-package mu4e
@@ -1231,7 +1151,7 @@ It's not bootstrapped currently, so if you want to Do this on another machine, y
   										 (:maildir "/iserv/Archive"	      :key ?a))))))))
 #+end_src
 
-*** org-msg
+** org-msg
 Don't know how I feel about this ...
 #+begin_src elisp
   (use-package org-msg
@@ -1247,7 +1167,7 @@ Don't know how I feel about this ...
     (org-msg-mode))
 #+end_src
 
-** Pipewire
+* Pipewire
 
 #+begin_src elisp
   (use-package pipewire
@@ -1255,15 +1175,18 @@ Don't know how I feel about this ...
     ("C-c ü" . pipewire))
 #+end_src
 
-** Ui
-*** Theme
+* Ui
+** Theme
 I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really cool.
 #+begin_src  elisp
   (use-package ef-themes
+    :init
+    (setq ef-themes-to-toggle '(ef-dream ef-trio-dark))
     :config
-    (load-theme 'ef-dream))
+    (ef-themes-load-theme (car ef-themes-to-toggle)))
 #+end_src
-*** Transparency
+
+** Transparency
 #+begin_src elisp
   (defvar my/transparent-bg t
     "Whether the background of frames should be transparent")
@@ -1281,7 +1204,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
     (setq my/transparent-bg (not my/transparent-bg))
     (my/transparency-apply))
 #+end_src
-*** nerd-icons
+** nerd-icons
 #+begin_src elisp
   (use-package nerd-icons)
 
@@ -1293,14 +1216,14 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
     :ensure t
     :hook (ibuffer-mode . nerd-icons-ibuffer-mode))
 #+end_src
-*** ANSI sequences in comp-mode
+** ANSI sequences in comp-mode
 #+begin_src elisp
   (use-package ansi-color
 	  :ensure nil ; built-in :) 
     :hook (compilation-filter . ansi-color-compilation-filter))
 #+end_src
-** Misc
-*** Pixel Scroll
+* Misc
+** Pixel Scroll
 #+begin_src elisp
   (use-package pixel-scroll
   :ensure nil ; built-in
@@ -1308,7 +1231,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
   (pixel-scroll-mode)
   )
 #+end_src
-*** PDF-tools
+** PDF-tools
 #+begin_src elisp
   (use-package pdf-tools
     :hook (pdf-view-mode .  (lambda ()
@@ -1318,7 +1241,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
     :config
     (pdf-tools-install))
 #+end_src
-*** erc
+** erc
 #+begin_src elisp
   (add-hook 'erc-mode-hook
   		  (lambda ()
@@ -1327,11 +1250,11 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
   		  (lambda ()
   			(setq-local show-trailing-whitespace nil)))
 #+end_src
-*** etherpad
+** etherpad
 #+begin_src elisp
   (use-package etherpad)
 #+end_src
-*** tmr
+** tmr
 #+begin_src elisp
   (use-package tmr
     :bind
@@ -1343,7 +1266,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
     (tmr-mode-line-mode))
 #+end_src
 
-*** Mastodon
+** Mastodon
 #+begin_src elisp
   (use-package mastodon
     :config
@@ -1352,7 +1275,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
   		mastodon-auth-use-auth-source nil))
 #+end_src
 
-*** elfeed
+** elfeed
 #+begin_src elisp
   (use-package elfeed
     :bind
@@ -1364,15 +1287,14 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
   	 "https://jt0w.codeberg.page/blogs/rss.xml")))
   #+end_src
 
-**** TODO https://github.com/remyhonig/elfeed-ogr
+*** TODO https://github.com/remyhonig/elfeed-ogr
 
-** Honorable Mentions
+* Honorable Mentions
 Some config stolen from here: https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 Of cource we can also not forget the goat Sacha Chua: https://sachachua.com/dotemacs/index.html
 She is really inspiring to me, just because she is such a joyful person. And of course is in love with emacs.
 Just like all of us, right? 😉
 /Obsessed might be the correct wording here./
-
 
 # Local Variables:
 # jinx-local-words: "Magit erc etherpad newsticker"
