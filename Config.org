@@ -33,7 +33,6 @@
   - [[#git][Git]]
     - [[#magit][Magit]]
     - [[#diff-hl][diff-hl]]
-    - [[#forge][Forge]]
   - [[#project][Project]]
   - [[#org][Org]]
     - [[#org-babel][Org-babel]]
@@ -113,7 +112,6 @@ I want to factor out all of these options into their own source blocks at some t
      indents-tab-mode nil
      tab-width 4
      cursor-in-non-selected-windows nil
-     cursor-type '(bar . 3)
      )
     (tool-bar-mode 0)
     (menu-bar-mode 0)
@@ -568,11 +566,6 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (diff-hl-flydiff-mode)
     (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
 #+end_src
-*** Forge
-#+begin_src elisp
-  (use-package forge
-    :after magit)
-#+end_src
 ** Project
 #+begin_src elisp
   (use-package project
@@ -678,8 +671,15 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   (defun my/org-video-follow (link)
     (mpv-play (expand-file-name link)))
 
+  (defun my/org-video-export (path desc backend _channel)
+    (pcase backend
+  	('html (format "<video src=\"%s\" width=\"100%%\" height=\"680\" controls></video>" path)))
+    )
+
   (with-eval-after-load 'org
-    (org-link-set-parameters "video" :follow #'my/org-video-follow))
+    (org-link-set-parameters "video"
+  						   :follow #'my/org-video-follow
+  						   :export #'my/org-video-export))
 #+end_src
 
 *** Org-Roam
