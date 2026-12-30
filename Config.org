@@ -1,4 +1,5 @@
 #+title: Emacs Config
+#+date: [2026-12-30 Mi 17:23]
 #+property: header-args :tangle yes :lexical t
 
 * Options
@@ -58,8 +59,8 @@ I want to factor out all of these options into their own source blocks at some t
 
   (defun my/setup-nerd-fonts (&optional frame)
     (when (display-graphic-p frame)
-      (set-fontset-font t '(#xe000 . #xf8ff) "Symbols Nerd Font Mono" frame 'prepend)
-      (set-fontset-font t '(#xf0000 . #xfffff) "Symbols Nerd Font Mono" frame 'prepend)))
+  	(set-fontset-font t '(#xe000 . #xf8ff) "Symbols Nerd Font Mono" frame 'prepend)
+  	(set-fontset-font t '(#xf0000 . #xfffff) "Symbols Nerd Font Mono" frame 'prepend)))
 
   (my/setup-nerd-fonts)
   (add-hook 'after-make-frame-functions #'my/setup-nerd-fonts)
@@ -1288,6 +1289,16 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
   #+end_src
 
 *** TODO https://github.com/remyhonig/elfeed-ogr
+
+** publishing my website
+
+#+begin_src elisp
+  (defun my/publish-website ()
+    (interactive)
+    (let ((default-directory "~/org/website/"))
+  	(envrc-reload)
+  	(compile "./deploy.sh")))
+#+end_src
 
 * Honorable Mentions
 Some config stolen from here: https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
