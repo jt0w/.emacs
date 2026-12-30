@@ -1264,10 +1264,22 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
     (load-theme 'ef-dream))
 #+end_src
 *** Transparency
-Currently disabled
 #+begin_src elisp
-  (add-to-list 'default-frame-alist '(alpha-background . 95)) ; For all new frames henceforth
-  (set-frame-parameter nil 'alpha-background 95) ; For current frame;
+  (defvar my/transparent-bg t
+    "Whether the background of frames should be transparent")
+
+  (defun my/transparency-apply ()
+    (if my/transparent-bg
+  	  (progn (add-to-list 'default-frame-alist '(alpha-background . 95))
+  			 (set-frame-parameter nil 'alpha-background 95))
+  	(progn (add-to-list 'default-frame-alist '(alpha-background . 100))
+  		   (set-frame-parameter nil 'alpha-background 100))
+  	))          
+
+  (defun my/transparency-toggle ()
+    (interactive)
+    (setq my/transparent-bg (not my/transparent-bg))
+    (my/transparency-apply))
 #+end_src
 *** nerd-icons
 #+begin_src elisp
