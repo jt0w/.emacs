@@ -583,11 +583,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
     (setq org-return-follows-link t)
     (setq org-startup-indented t)
     (setq org-directory "~/org"
-  		org-agenda-files (directory-files-recursively org-directory "\\.org\\'"))
-    (defun my/org-agenda-files-update ()
-  	"Update my agenda files to all my org files"
-  	(interactive)
-  	(setq org-agenda-files (directory-files-recursively org-directory "\\.org\\'")))
+  		org-agenda-files '("~/org"))
 
     :config
     (require 'org-faces)
@@ -827,6 +823,7 @@ This sometimes conflicts with the completion I set up [[#completion-preview][abo
   		  ("DONE" . "☑")
   		  ("CANCELED" . "☒")
   		  ("SOMEDAY" . "📅")
+  		  ("NEXT" . "↦")
   		    		  ))
   	(prettify-symbols-mode 1))
 
@@ -1351,8 +1348,9 @@ Currently disabled
     :custom
     (elfeed-feeds
      '("https://sachachua.com/blog/feed/index.xml"
-  	 "https://planet.emacslife.com/atom.xml")))
-#+end_src
+  	 "https://planet.emacslife.com/atom.xml"
+  	 "https://jt0w.codeberg.page/blogs/rss.xml")))
+  #+end_src
 
 **** TODO https://github.com/remyhonig/elfeed-ogr
 
