@@ -609,21 +609,21 @@ This sometimes conflicts with the completion I set up [[*Completion Preview][abo
     (org-roam-dailies-directory "journal/")
     (org-roam-dailies-capture-templates
      '(("t" "TODO" entry "** TODO %?\nSCHEDULED: %t"
-    	  :target (file+head+olp "%<%Y-%m-%d>.org"
-    							 "%[~/org/roam/templates/Daily.org]"
-    							 ("TODOs")))
-    	 ("g" "Gedanken" entry "** %? :gedanken:"
-    	  :target (file+head+olp "%<%Y-%m-%d>.org"
-    							 "%[~/org/roam/templates/Daily.org]"
-  							                             ("Gedanken")))
-    	 ("G" "Gefühle" entry "** %?"
-    	  :target (file+head+olp "%<%Y-%m-%d>.org"
-    							 "%[~/org/roam/templates/Daily.org]"
-    							 ("Gefühle")))
-    	 ("e" "Eintrag" entry "** %?"
-    	  :target (file+head+olp "%<%Y-%m-%d>.org"
-    							 "%[~/org/roam/templates/Daily.org]"
-    							 ("Geschehen"))))
+  	  :target (file+head+olp "%<%Y-%m-%d>.org"
+  							 "%[~/org/roam/templates/Daily.org]"
+  							 ("TODOs")))
+  	 ("g" "Gedanken" entry "** %? :gedanken:"
+  	  :target (file+head+olp "%<%Y-%m-%d>.org"
+  							 "%[~/org/roam/templates/Daily.org]"
+  							 ("Gedanken")))
+  	 ("G" "Gefühle" entry "** %?"
+  	  :target (file+head+olp "%<%Y-%m-%d>.org"
+  							 "%[~/org/roam/templates/Daily.org]"
+  							 ("Gefühle")))
+  	 ("e" "Eintrag" entry "** %?"
+  	  :target (file+head+olp "%<%Y-%m-%d>.org"
+  							 "%[~/org/roam/templates/Daily.org]"
+  							 ("Geschehen"))))
      )
     ;; I plan on creating more capture templates in the future, but currently this is enough for me.
     (org-roam-capture-templates
