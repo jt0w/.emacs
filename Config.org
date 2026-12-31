@@ -730,6 +730,8 @@ This sometimes conflicts with the completion I set up [[*Completion Preview][abo
     (setq org-cite-activate-processor nil)
     (setq org-latex-pdf-process (list "latexmk -f -pdf %f")))
 
+  (add-hook 'LaTeX-mode-hook #'cdlatex-mode)
+
   (use-package auctex)
   (use-package cdlatex)
 #+end_src
