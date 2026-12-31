@@ -1198,7 +1198,9 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
   			 (set-frame-parameter nil 'alpha-background 95))
   	(progn (add-to-list 'default-frame-alist '(alpha-background . 100))
   		   (set-frame-parameter nil 'alpha-background 100))
-  	))          
+  	))
+
+  (my/transparency-apply)
 
   (defun my/transparency-toggle ()
     (interactive)
