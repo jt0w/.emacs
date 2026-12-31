@@ -555,6 +555,8 @@ This sometimes conflicts with the completion I set up [[*Completion Preview][abo
   	  "* TODO %? :read:")
   	 ("w" "Watch" entry (file "~/org/inbox.org")
   	  "* TODO %? :watch:")
+  	 ("b" "Blog Post" entry (file "~/org/website/drafts.org")
+  	  "* %^{Title}\n%?")
   	 ("m" "Emails")
        ("ms" "Email Note" entry (file "~/org/inbox.org")
   	  (file "~/org/templates/email-note.org"))
@@ -1289,7 +1291,7 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
     (elfeed-feeds
      '("https://sachachua.com/blog/feed/index.xml"
   	 "https://planet.emacslife.com/atom.xml"
-  	 "https://jt0w.codeberg.page/blogs/rss.xml")))
+  	 "https://jt0w.codeberg.page/blog/rss.xml")))
   #+end_src
 
 *** TODO [[https://github.com/remyhonig/elfeed-org]]
