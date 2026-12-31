@@ -1182,9 +1182,9 @@ I currently use [[https://protesilaos.com/][Prot]]'s themes, which are really co
 #+begin_src  elisp
   (use-package ef-themes
     :init
-    (setq ef-themes-to-toggle '(ef-dream ef-trio-dark))
+    (setq modus-themes-to-toggle '(ef-dream ef-trio-dark))
     :config
-    (ef-themes-load-theme (car ef-themes-to-toggle)))
+    (modus-themes-load-theme (car (cdr ef-themes-to-toggle))))
 #+end_src
 
 ** Transparency
